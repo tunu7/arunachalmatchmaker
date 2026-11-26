@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { displayName, getPhotos, getPreferences } from "@/lib/profiles";
 import { latestAutomatedReview } from "@/lib/automated-review";
+import { formatINR, getCreditSummary, ordersForUser } from "@/lib/billing";
 import { ageFrom } from "@/lib/validation";
 import {
   labelOf, GENDERS, MARITAL_STATUSES, RELIGIONS, EDUCATION_LEVELS, EMPLOYER_TYPES, INCOME_BANDS, DIETS,
@@ -49,6 +50,8 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
     .innerJoin(schema.users, eq(schema.adminNotes.authorId, schema.users.id))
     .where(eq(schema.adminNotes.profileId, p.id))
     .orderBy(desc(schema.adminNotes.createdAt));
+  const credits = await getCreditSummary(user.id);
+  const orders = (await ordersForUser(user.id)).filter((o) => o.status !== "created");
   const consents = await d.select().from(schema.consents).where(eq(schema.consents.userId, user.id)).orderBy(desc(schema.consents.grantedAt));
 
   const flaggedFixes = review?.checks
@@ -214,6 +217,32 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
               </>
             ) : (
               <p className="text-sm text-stone-500">No automated review has run for this profile.</p>
+            )}
+          </section>
+
+          <section className="card text-sm">
+            <h2 className="mb-2 font-semibold text-brand-900">Package & payments</h2>
+            <p>
+              <strong className="font-serif text-2xl text-brand-700">{credits.remaining}</strong> dates left
+              {credits.nextExpiry && <span className="text-stone-500"> · valid until {formatDate(credits.nextExpiry)}</span>}
+            </p>
+            {orders.length > 0 ? (
+              <ul className="mt-3 space-y-1">
+                {orders.map((o) => (
+                  <li key={o.id} className="flex justify-between gap-2">
+                    <span>
+                      {o.packageSnapshot.name} · {formatINR(o.amountPaise)} · <em>{o.status}</em>
+                    </span>
+                    {o.invoiceNumber && (
+                      <Link href={`/invoice/${o.id}`} target="_blank" className="text-brand-700 underline">
+                        Invoice
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-stone-500">No payments yet.</p>
             )}
           </section>
 

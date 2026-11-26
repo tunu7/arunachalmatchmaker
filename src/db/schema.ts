@@ -279,7 +279,7 @@ export const notificationDeliveries = pgTable("notification_deliveries", {
   createdAt: createdAt(),
 });
 
-// ---------- Packages (used from Phase 2; shown on public site now) ----------
+// ---------- Packages, orders, memberships ----------
 
 export const packages = pgTable("packages", {
   id: id(),
@@ -293,6 +293,90 @@ export const packages = pgTable("packages", {
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
+});
+
+export type PackageSnapshot = { name: string; credits: number; validityDays: number; features: string[] };
+
+export const ORDER_STATUSES = ["created", "paid", "failed", "refunded"] as const;
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    packageId: uuid("package_id")
+      .notNull()
+      .references(() => packages.id),
+    packageSnapshot: jsonb("package_snapshot").$type<PackageSnapshot>().notNull(),
+    amountPaise: integer("amount_paise").notNull(),
+    currency: text("currency").notNull().default("INR"),
+    status: text("status", { enum: ORDER_STATUSES }).notNull().default("created"),
+    provider: text("provider", { enum: ["razorpay", "dev"] }).notNull().default("razorpay"),
+    razorpayOrderId: text("razorpay_order_id").unique(),
+    razorpayPaymentId: text("razorpay_payment_id"),
+    method: text("method"), // upi, card, netbanking, wallet…
+    failureReason: text("failure_reason"),
+    invoiceNumber: text("invoice_number").unique(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    refundedAt: timestamp("refunded_at", { withTimezone: true }),
+    refundNote: text("refund_note"),
+    refundedBy: uuid("refunded_by").references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("orders_user_idx").on(t.userId), index("orders_status_idx").on(t.status, t.createdAt)],
+);
+
+/** Raw provider webhook events. event_id is unique so a re-delivered event is processed once. */
+export const paymentEvents = pgTable("payment_events", {
+  id: id(),
+  eventId: text("event_id").notNull().unique(),
+  event: text("event").notNull(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  processedAt: timestamp("processed_at", { withTimezone: true }),
+  error: text("error"),
+  createdAt: createdAt(),
+});
+
+export const memberships = pgTable(
+  "memberships",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    packageId: uuid("package_id")
+      .notNull()
+      .references(() => packages.id),
+    orderId: uuid("order_id")
+      .notNull()
+      .unique()
+      .references(() => orders.id),
+    creditsTotal: integer("credits_total").notNull(),
+    creditsUsed: integer("credits_used").notNull().default(0),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    status: text("status", { enum: ["active", "expired", "cancelled"] }).notNull().default("active"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("memberships_user_idx").on(t.userId, t.status)],
+);
+
+/** Generic key/value settings edited by the super admin (e.g. "business" details for invoices). */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").$type<Record<string, unknown>>().notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: updatedAt(),
+});
+
+/** Gap-free counters, e.g. invoice numbers per financial year. */
+export const counters = pgTable("counters", {
+  key: text("key").primaryKey(),
+  value: integer("value").notNull().default(0),
 });
 
 // ---------- Consent, notes, audit ----------
@@ -340,3 +424,6 @@ export const auditLog = pgTable(
 export type User = typeof users.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type Photo = typeof photos.$inferSelect;
+export type Order = typeof orders.$inferSelect;
+export type Membership = typeof memberships.$inferSelect;
+export type Package = typeof packages.$inferSelect;

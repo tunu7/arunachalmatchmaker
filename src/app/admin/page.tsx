@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { displayName } from "@/lib/profiles";
 import { getProfileReviewSetting } from "@/lib/automated-review";
 import { isAiConfigured } from "@/lib/ai";
+import { formatINR } from "@/lib/billing";
 import { Alert, PageHeader, Stat, StatusBadge, formatDate } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Admin overview" };
@@ -49,6 +50,18 @@ export default async function AdminOverview() {
     .limit(8);
 
   const { mode } = await getProfileReviewSetting();
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const [money] = await d
+    .select({
+      revenue: sql<number>`coalesce(sum(${schema.orders.amountPaise}) filter (where ${schema.orders.status} = 'paid'), 0)::int`,
+      sold: sql<number>`count(*) filter (where ${schema.orders.status} = 'paid')::int`,
+    })
+    .from(schema.orders)
+    .where(gte(schema.orders.paidAt, monthStart));
+  const [{ withPackage }] = await d
+    .select({ withPackage: sql<number>`count(distinct ${schema.memberships.userId})::int` })
+    .from(schema.memberships)
+    .where(and(eq(schema.memberships.status, "active"), gte(schema.memberships.expiresAt, new Date())));
 
   return (
     <div className="space-y-8">
@@ -61,11 +74,13 @@ export default async function AdminOverview() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Stat label="Waiting for review" value={counts.pending} href="/admin/review" />
         <Stat label="Approved members" value={counts.approved} href="/admin/members?status=approved" />
         <Stat label="Still filling profile" value={counts.draft} href="/admin/members?status=draft" />
         <Stat label="New this week" value={counts.newThisWeek} hint={`${counts.total} members in total`} href="/admin/members" />
+        <Stat label="Revenue this month" value={formatINR(money.revenue)} hint={`${money.sold} packages sold`} href="/admin/payments" />
+        <Stat label="Members with a package" value={withPackage} href="/admin/payments" />
       </div>
 
       <section>

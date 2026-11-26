@@ -2,10 +2,8 @@ import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { cx } from "@/components/ui";
+import { formatINR } from "@/lib/billing";
 
-export function formatINR(paise: number) {
-  return (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-}
 
 export async function PackageCards() {
   const d = await db();

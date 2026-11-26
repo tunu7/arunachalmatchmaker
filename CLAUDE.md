@@ -21,6 +21,8 @@ Razorpay, Vercel Blob (private), Resend email, WhatsApp/SMS via Indian provider,
 - Review decisions only through `applyReviewDecision()` (`src/lib/profiles.ts`); automated review in `src/lib/automated-review.ts`.
 - Forms: server actions return `FormState` (`src/lib/validation.ts`). Always send `values` back on error — React resets forms after actions. Profile steps use `StepForm` (submits via transition, no reset).
 - Cache Components is off (nearly every page is per-user).
+- Payments: credits are granted only by `fulfillOrder()` (`src/lib/billing.ts`), which is idempotent — checkout handler,
+  webhook and reconcile job may all call it. Orders store a `packageSnapshot`; never read live package data for a paid order.
 
 ## Rules
 - **Privacy first.** Member data is sensitive. Never expose phone, email, surname, ID docs or

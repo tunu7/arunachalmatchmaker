@@ -14,7 +14,7 @@
 - Automated profile review: rule checks first, then AI photo/text checks; Off/Suggest/Auto setting
 - In-app + email notifications for registration and review
 
-## Phase 2 — Packages & payments
+## Phase 2 — Packages & payments ✅ built 2026-11-26
 - Package management in admin
 - Razorpay checkout + webhook + memberships/credits
 - Invoices, payment list in admin, refund marking

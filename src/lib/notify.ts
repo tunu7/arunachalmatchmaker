@@ -9,7 +9,12 @@ export type NotificationType =
   | "profile_changes_requested"
   | "profile_rejected"
   | "admin_profile_flagged"
-  | "admin_profile_ready";
+  | "admin_profile_ready"
+  | "payment_success"
+  | "payment_failed"
+  | "membership_refunded"
+  | "admin_payment_received"
+  | "admin_payment_problem";
 
 type Message = { title: string; body: string; link?: string };
 

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getOrCreateProfile, REQUIRED_STEPS } from "@/lib/profiles";
+import { getCreditSummary } from "@/lib/billing";
 import { STEPS } from "@/lib/options";
-import { Alert, StatusBadge } from "@/components/ui";
+import { Alert, StatusBadge, formatDate } from "@/components/ui";
 
 export const metadata: Metadata = { title: "My dashboard" };
 
@@ -11,6 +12,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const user = await requireUser();
   const profile = await getOrCreateProfile(user.id);
   const { submitted } = await searchParams;
+  const credits = await getCreditSummary(user.id);
 
   const done = REQUIRED_STEPS.filter((s) => profile.completedSteps.includes(s)).length;
   const pct = Math.round((done / REQUIRED_STEPS.length) * 100);
@@ -71,14 +73,31 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <div className="grid gap-6 sm:grid-cols-2">
         <section className="card">
           <h2 className="font-semibold text-brand-900">Your package</h2>
-          <p className="mt-2 text-sm text-stone-600">
-            {status === "approved"
-              ? "Packages will be available to buy here very soon."
-              : "Once your profile is approved, you can choose a package here."}
-          </p>
-          <Link href="/packages" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">
-            See packages
-          </Link>
+          {credits.active.length > 0 ? (
+            <>
+              <p className="mt-2 font-serif text-3xl font-semibold text-brand-700">
+                {credits.remaining} <span className="text-base font-normal text-stone-600">dates left</span>
+              </p>
+              <p className="text-sm text-stone-500">Valid until {formatDate(credits.nextExpiry)}</p>
+              <Link href="/dashboard/billing" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">
+                Package & payments
+              </Link>
+            </>
+          ) : status === "approved" ? (
+            <>
+              <p className="mt-2 text-sm text-stone-600">Choose a package so our team can start finding your matches.</p>
+              <Link href="/dashboard/packages" className="btn btn-primary mt-3">
+                Choose a package
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 text-sm text-stone-600">Once your profile is approved, you can choose a package here.</p>
+              <Link href="/packages" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">
+                See packages
+              </Link>
+            </>
+          )}
         </section>
         <section className="card">
           <h2 className="font-semibold text-brand-900">Your matches</h2>
