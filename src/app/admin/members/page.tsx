@@ -51,7 +51,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
     <div>
       <PageHeader
         title="Members"
-        description={`${total} member${total === 1 ? "" : "s"} match these filters.`}
+        description={total === 1 ? "1 member matches these filters." : `${total} members match these filters.`}
         actions={
           admin.role === "super_admin" && total > 0 ? (
             <a href={qs({ page: "" }).replace("/admin/members?", "/api/admin/members-export?")} className="btn btn-secondary !px-3 !py-1.5 text-sm">
@@ -63,7 +63,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
 
       {sp.deleted && <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Account deleted.</div>}
 
-      <form className="card mb-5 grid grid-cols-2 gap-3 !p-4 md:grid-cols-4 lg:grid-cols-8">
+      <form className="card mb-5 grid grid-cols-2 gap-3 !p-4 md:grid-cols-4">
         <input name="q" defaultValue={q} placeholder="Search name, phone, job…" className="input col-span-2" />
         <select name="status" defaultValue={status} className="input">
           <option value="">Any status</option>
@@ -109,7 +109,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
           <input name="ageMin" type="number" min={18} max={80} defaultValue={ageMin || ""} placeholder="Age from" className="input !px-2" />
           <input name="ageMax" type="number" min={18} max={80} defaultValue={ageMax || ""} placeholder="to" className="input !px-2" />
         </div>
-        <div className="col-span-2 flex gap-2 md:col-span-4 lg:col-span-8">
+        <div className="col-span-2 flex gap-2 md:col-span-4">
           <button className="btn btn-primary">Filter</button>
           <Link href="/admin/members" className="btn btn-secondary">
             Clear

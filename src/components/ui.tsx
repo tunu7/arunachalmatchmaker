@@ -106,14 +106,14 @@ export function Alert({ tone = "info", children }: { tone?: "info" | "success" |
 
 export function Stat({ label, value, href, hint }: { label: string; value: ReactNode; href?: string; hint?: string }) {
   const inner = (
-    <div className="card h-full !p-4">
-      <div className="text-sm text-stone-500">{label}</div>
-      <div className="mt-1 font-serif text-3xl text-brand-900">{value}</div>
-      {hint && <div className="mt-1 text-xs text-stone-500">{hint}</div>}
+    <div className="card h-full !p-4 sm:!p-5">
+      <div className="text-xs text-stone-500 sm:text-sm">{label}</div>
+      <div className="mt-1 font-serif text-2xl text-brand-900 tabular-nums sm:text-3xl">{value}</div>
+      {hint && <div className="mt-1 text-xs leading-snug text-stone-500">{hint}</div>}
     </div>
   );
   return href ? (
-    <Link href={href} className="block transition hover:-translate-y-0.5">
+    <Link href={href} className="block rounded-xl transition hover:ring-1 hover:ring-stone-300">
       {inner}
     </Link>
   ) : (

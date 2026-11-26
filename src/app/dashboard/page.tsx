@@ -22,28 +22,28 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const status = profile.reviewStatus;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl text-brand-900">Hello{profile.firstName ? `, ${profile.firstName}` : ""} 👋</h1>
-        <p className="mt-1 text-stone-600">Here’s where things stand with your matchmaking.</p>
+        <h1 className="font-serif text-3xl text-brand-900 sm:text-4xl">Hello{profile.firstName ? `, ${profile.firstName}` : ""}</h1>
+        <p className="mt-1 text-stone-600">Here’s where things stand.</p>
       </div>
 
       {submitted && <Alert tone="success">Thank you! Your profile has been submitted for review.</Alert>}
 
       {open && (
-        <Link href={`/dashboard/matches/${open.match.id}`} className="card block border-gold-300 bg-gold-50 transition hover:-translate-y-0.5">
-          <div className="text-sm font-semibold text-brand-700">
+        <Link href={`/dashboard/matches/${open.match.id}`} className="card block border-brand-900 bg-brand-900 text-white transition hover:bg-brand-800">
+          <div className="eyebrow !text-gold-300">
             {open.match.status === "awaiting_response" && open.myAnswer === "pending"
-              ? "💛 New introduction — please answer"
+              ? "New introduction"
               : open.match.status === "awaiting_response"
                 ? "Waiting for the other person’s answer"
                 : open.match.status === "both_yes"
-                  ? "🎉 You both said Yes — we’re arranging your meeting"
+                  ? "You both said yes — we’re arranging your meeting"
                   : open.meeting?.status === "completed"
                     ? "How did your meeting go?"
                     : "Your meeting is set"}
           </div>
-          <div className="mt-1 font-serif text-xl text-brand-900">
+          <div className="mt-2 font-serif text-2xl">
             {open.match.status === "awaiting_response" && open.myAnswer === "pending" ? `Would you like to meet ${open.other.firstName}?` : open.other.firstName}
           </div>
         </Link>
@@ -91,8 +91,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         )}
       </section>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <section className="card">
+      <section className="card">
           <h2 className="font-semibold text-brand-900">Your package</h2>
           {credits.active.length > 0 ? (
             <>
@@ -100,9 +99,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                 {credits.remaining} <span className="text-base font-normal text-stone-600">dates left</span>
               </p>
               <p className="text-sm text-stone-500">Valid until {formatDate(credits.nextExpiry)}</p>
-              <Link href="/dashboard/billing" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">
-                Package & payments
-              </Link>
             </>
           ) : status === "approved" ? (
             <>
@@ -120,22 +116,6 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             </>
           )}
         </section>
-        <section className="card">
-          <h2 className="font-semibold text-brand-900">Your matches</h2>
-          <p className="mt-2 text-sm text-stone-600">
-            When our team finds someone for you, you’ll get a message asking <em>“Would you like to meet?”</em> — you just answer Yes or No.
-          </p>
-          <Link href="/dashboard/matches" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">
-            Your introductions
-          </Link>
-        </section>
-      </div>
-      <p className="text-center text-sm text-stone-500">
-        <Link href="/dashboard/account" className="underline">
-          Account & privacy
-        </Link>{" "}
-        · ID verification, pause, download or delete your data
-      </p>
     </div>
   );
 }

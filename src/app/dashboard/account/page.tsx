@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { getOrCreateProfile } from "@/lib/profiles";
 import { Alert, PageHeader, formatDate } from "@/components/ui";
 import { DeleteAccountForm, IdUploadForm, PauseToggle } from "./forms";
+import { logoutAction } from "@/app/login/actions";
 
 export const metadata: Metadata = { title: "Account & privacy" };
 
@@ -18,7 +19,15 @@ export default async function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="Account & privacy" description={`Signed in as ${user.phone}`} />
+      <PageHeader
+        title="Account & privacy"
+        description={`Signed in as ${user.phone}`}
+        actions={
+          <form action={logoutAction}>
+            <button className="btn btn-secondary">Log out</button>
+          </form>
+        }
+      />
 
       <section className="card space-y-3">
         <h2 className="font-semibold text-brand-900">ID verification</h2>

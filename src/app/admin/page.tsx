@@ -22,63 +22,57 @@ export default async function AdminOverview() {
   const d = await db();
   const weekAgo = daysAgo(7);
 
-  const [counts] = await d
-    .select({
-      total: sql<number>`count(*)::int`,
-      draft: sql<number>`count(*) filter (where ${schema.profiles.reviewStatus} = 'draft')::int`,
-      pending: sql<number>`count(*) filter (where ${schema.profiles.reviewStatus} = 'pending')::int`,
-      approved: sql<number>`count(*) filter (where ${schema.profiles.reviewStatus} = 'approved')::int`,
-      changes: sql<number>`count(*) filter (where ${schema.profiles.reviewStatus} = 'changes_requested')::int`,
-      newThisWeek: sql<number>`count(*) filter (where ${schema.profiles.createdAt} >= ${weekAgo.toISOString()})::int`,
-    })
-    .from(schema.profiles)
-    .innerJoin(schema.users, eq(schema.profiles.userId, schema.users.id))
-    .where(eq(schema.users.role, "member"));
-
-  const [auto] = await d
-    .select({
-      total: sql<number>`count(*)::int`,
-      autoApproved: sql<number>`count(*) filter (where ${schema.automatedReviews.actionTaken} = 'auto_approved')::int`,
-      flagged: sql<number>`count(*) filter (where ${schema.automatedReviews.outcome} <> 'pass')::int`,
-    })
-    .from(schema.automatedReviews)
-    .where(gte(schema.automatedReviews.createdAt, weekAgo));
-
-  const recent = await d
-    .select({ review: schema.automatedReviews, profile: schema.profiles })
-    .from(schema.automatedReviews)
-    .innerJoin(schema.profiles, eq(schema.automatedReviews.profileId, schema.profiles.id))
-    .orderBy(desc(schema.automatedReviews.createdAt))
-    .limit(8);
-
-  const { mode } = await getProfileReviewSetting();
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  const [money] = await d
-    .select({
-      revenue: sql<number>`coalesce(sum(${schema.orders.amountPaise}) filter (where ${schema.orders.status} = 'paid'), 0)::int`,
-      sold: sql<number>`count(*) filter (where ${schema.orders.status} = 'paid')::int`,
-    })
-    .from(schema.orders)
-    .where(gte(schema.orders.paidAt, monthStart));
-  const [{ withPackage }] = await d
-    .select({ withPackage: sql<number>`count(distinct ${schema.memberships.userId})::int` })
-    .from(schema.memberships)
-    .where(and(eq(schema.memberships.status, "active"), gte(schema.memberships.expiresAt, new Date())));
+  const P = schema.profiles, A = schema.automatedReviews, O = schema.orders, M = schema.matches;
 
-  const [mx] = await d
-    .select({
-      toApprove: sql<number>`count(*) filter (where ${schema.matches.status} = 'suggested')::int`,
-      waiting: sql<number>`count(*) filter (where ${schema.matches.status} = 'awaiting_response')::int`,
-      bothYes: sql<number>`count(*) filter (where ${schema.matches.status} = 'both_yes')::int`,
-      sentThisMonth: sql<number>`count(*) filter (where ${schema.matches.sentAt} >= ${monthStart.toISOString()})::int`,
-    })
-    .from(schema.matches);
-  const [{ datesThisWeek }] = await d
-    .select({ datesThisWeek: sql<number>`count(*)::int` })
-    .from(schema.meetings)
-    .where(and(eq(schema.meetings.status, "scheduled"), gte(schema.meetings.scheduledAt, new Date()), sql`${schema.meetings.scheduledAt} < ${daysAgo(-7).toISOString()}`));
-
-  const trends = await getTrends();
+  // Independent reads: run them together instead of one after another.
+  const [[counts], [auto], recent, { mode }, [money], [{ withPackage }], [mx], [{ datesThisWeek }], trends] = await Promise.all([
+    d
+      .select({
+        total: sql<number>`count(*)::int`,
+        draft: sql<number>`count(*) filter (where ${P.reviewStatus} = 'draft')::int`,
+        pending: sql<number>`count(*) filter (where ${P.reviewStatus} = 'pending')::int`,
+        approved: sql<number>`count(*) filter (where ${P.reviewStatus} = 'approved')::int`,
+        newThisWeek: sql<number>`count(*) filter (where ${P.createdAt} >= ${weekAgo.toISOString()})::int`,
+      })
+      .from(P)
+      .innerJoin(schema.users, eq(P.userId, schema.users.id))
+      .where(eq(schema.users.role, "member")),
+    d
+      .select({
+        total: sql<number>`count(*)::int`,
+        autoApproved: sql<number>`count(*) filter (where ${A.actionTaken} = 'auto_approved')::int`,
+        flagged: sql<number>`count(*) filter (where ${A.outcome} <> 'pass')::int`,
+      })
+      .from(A)
+      .where(gte(A.createdAt, weekAgo)),
+    d.select({ review: A, profile: P }).from(A).innerJoin(P, eq(A.profileId, P.id)).orderBy(desc(A.createdAt)).limit(6),
+    getProfileReviewSetting(),
+    d
+      .select({
+        revenue: sql<number>`coalesce(sum(${O.amountPaise}) filter (where ${O.status} = 'paid'), 0)::int`,
+        sold: sql<number>`count(*) filter (where ${O.status} = 'paid')::int`,
+      })
+      .from(O)
+      .where(gte(O.paidAt, monthStart)),
+    d
+      .select({ withPackage: sql<number>`count(distinct ${schema.memberships.userId})::int` })
+      .from(schema.memberships)
+      .where(and(eq(schema.memberships.status, "active"), gte(schema.memberships.expiresAt, new Date()))),
+    d
+      .select({
+        toApprove: sql<number>`count(*) filter (where ${M.status} = 'suggested')::int`,
+        waiting: sql<number>`count(*) filter (where ${M.status} = 'awaiting_response')::int`,
+        bothYes: sql<number>`count(*) filter (where ${M.status} = 'both_yes')::int`,
+        sentThisMonth: sql<number>`count(*) filter (where ${M.sentAt} >= ${monthStart.toISOString()})::int`,
+      })
+      .from(M),
+    d
+      .select({ datesThisWeek: sql<number>`count(*)::int` })
+      .from(schema.meetings)
+      .where(and(eq(schema.meetings.status, "scheduled"), gte(schema.meetings.scheduledAt, new Date()), sql`${schema.meetings.scheduledAt} < ${daysAgo(-7).toISOString()}`)),
+    getTrends(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -91,30 +85,34 @@ export default async function AdminOverview() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Matches to approve" value={mx.toApprove} href="/admin/matches" />
-        <Stat label="Both said Yes — arrange date" value={mx.bothYes} href="/admin/matches?view=board" />
-        <Stat label="Waiting for Yes/No" value={mx.waiting} hint={`${mx.sentThisMonth} introductions this month`} href="/admin/matches?view=board" />
-        <Stat label="Dates in the next 7 days" value={datesThisWeek} href="/admin/matches?view=board" />
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <Stat label="Waiting for review" value={counts.pending} href="/admin/review" />
-        <Stat label="Approved members" value={counts.approved} href="/admin/members?status=approved" />
-        <Stat label="Still filling profile" value={counts.draft} href="/admin/members?status=draft" />
-        <Stat label="New this week" value={counts.newThisWeek} hint={`${counts.total} members in total`} href="/admin/members" />
-        <Stat label="Revenue this month" value={formatINR(money.revenue)} hint={`${money.sold} packages sold`} href="/admin/payments" />
-        <Stat label="Members with a package" value={withPackage} href="/admin/payments" />
-      </div>
+      <section>
+        <h2 className="eyebrow mb-3">To do</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <Stat label="Profiles to review" value={counts.pending} href="/admin/review" />
+          <Stat label="Matches to approve" value={mx.toApprove} href="/admin/matches" />
+          <Stat label="Both said Yes" value={mx.bothYes} hint="Arrange the date" href="/admin/matches?view=board" />
+          <Stat label="Dates next 7 days" value={datesThisWeek} href="/admin/matches?view=board" />
+        </div>
+      </section>
 
       <section>
-        <div className="mb-3 flex items-center justify-between">
+        <h2 className="eyebrow mb-3">At a glance</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <Stat label="Approved members" value={counts.approved} hint={`${counts.draft} still filling in · ${counts.newThisWeek} new this week`} href="/admin/members?status=approved" />
+          <Stat label="Waiting for Yes/No" value={mx.waiting} hint={`${mx.sentThisMonth} sent this month`} href="/admin/matches?view=board" />
+          <Stat label="With a package" value={withPackage} href="/admin/payments" />
+          <Stat label="Revenue this month" value={formatINR(money.revenue)} hint={`${money.sold} packages sold`} href="/admin/payments" />
+        </div>
+      </section>
+
+      <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-serif text-xl text-brand-900">Automated review</h2>
           <Link href="/admin/automation" className="text-sm text-brand-700 underline">
             Mode: <StatusBadge status={mode} />
           </Link>
         </div>
-        <div className="mb-4 grid grid-cols-3 gap-4">
+        <div className="mb-4 grid gap-3 sm:grid-cols-3 sm:gap-4">
           <Stat label="Reviews this week" value={auto.total} />
           <Stat label="Auto-approved" value={auto.autoApproved} />
           <Stat label="Flagged for a person" value={auto.flagged} />
