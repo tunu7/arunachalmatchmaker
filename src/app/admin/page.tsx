@@ -7,6 +7,8 @@ import { displayName } from "@/lib/profiles";
 import { getProfileReviewSetting } from "@/lib/automated-review";
 import { isAiConfigured } from "@/lib/ai";
 import { formatINR } from "@/lib/billing";
+import { ColumnChart } from "@/components/column-chart";
+import { getTrends } from "./trends";
 import { Alert, PageHeader, Stat, StatusBadge, formatDate } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Admin overview" };
@@ -75,6 +77,8 @@ export default async function AdminOverview() {
     .select({ datesThisWeek: sql<number>`count(*)::int` })
     .from(schema.meetings)
     .where(and(eq(schema.meetings.status, "scheduled"), gte(schema.meetings.scheduledAt, new Date()), sql`${schema.meetings.scheduledAt} < ${daysAgo(-7).toISOString()}`));
+
+  const trends = await getTrends();
 
   return (
     <div className="space-y-8">
@@ -152,6 +156,15 @@ export default async function AdminOverview() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 font-serif text-xl font-semibold text-brand-900">Trends</h2>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <ColumnChart title="New members per week" points={trends.signups} />
+          <ColumnChart title="Introductions sent per week" points={trends.intros} />
+          <ColumnChart title="Revenue per month" points={trends.revenue} format={(p) => formatINR(p)} />
         </div>
       </section>
     </div>

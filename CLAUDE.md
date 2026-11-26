@@ -24,6 +24,8 @@ Razorpay, Vercel Blob (private), Resend email, WhatsApp/SMS via Indian provider,
 - Matchmaking: hard rules live in `src/lib/matching/engine.ts` (pure, no I/O) and apply to automated AND manual matches.
   Match state changes go through `src/lib/matching/service.ts`. Anything a member sees about another member comes from
   `src/lib/matching/views.ts` (`IntroCard`) — add fields there only if PRD §3 step 6 allows them.
+- Account deletion and suspension only via `src/lib/account.ts`; block/report and ID review via `src/lib/safety.ts`.
+  ID files are deleted as soon as they are reviewed — keep only the result.
 - Payments: credits are granted only by `fulfillOrder()` (`src/lib/billing.ts`), which is idempotent — checkout handler,
   webhook and reconcile job may all call it. Orders store a `packageSnapshot`; never read live package data for a paid order.
 

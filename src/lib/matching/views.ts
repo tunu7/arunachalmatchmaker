@@ -12,6 +12,7 @@ export type IntroCard = {
   occupation: string | null;
   about: string | null;
   photoId: string | null;
+  idVerified: boolean;
   phone: string | null; // only after both said Yes and the team released contacts
 };
 
@@ -54,6 +55,7 @@ export async function matchesForUser(userId: string, matchId?: string): Promise<
       dateOfBirth: schema.profiles.dateOfBirth,
       occupation: schema.profiles.occupation,
       aboutMe: schema.profiles.aboutMe,
+      idVerifiedAt: schema.profiles.idVerifiedAt,
       tribe: schema.tribes.name,
       phone: schema.users.phone,
     })
@@ -89,6 +91,7 @@ export async function matchesForUser(userId: string, matchId?: string): Promise<
         occupation: o.occupation,
         about,
         photoId: photos.find((p) => p.profileId === otherId)?.id ?? null,
+        idVerified: !!o.idVerifiedAt,
         phone: m.contactsShared && CONTACT_STATUSES.includes(m.status) ? o.phone : null,
       },
       meeting: meeting && meeting.status !== "cancelled" ? meeting : null,

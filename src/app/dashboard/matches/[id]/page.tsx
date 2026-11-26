@@ -7,6 +7,7 @@ import { Alert, formatDate } from "@/components/ui";
 import { IntroCard } from "../intro-card";
 import { AnswerForm } from "../answer-form";
 import { FeedbackForm } from "../feedback-form";
+import { ReportForm } from "../report-form";
 
 export const metadata: Metadata = { title: "Your introduction" };
 
@@ -69,7 +70,10 @@ export default async function MatchPage({ params }: PageProps<"/dashboard/matche
           )}
           {meeting.status === "scheduled" && (
             <p className="rounded-lg bg-stone-50 p-3 text-xs text-stone-600">
-              Stay safe: meet in a public place, tell someone you trust where you’ll be, and contact us at any time if something feels wrong.
+              Stay safe: meet in a public place, tell someone you trust where you’ll be, and contact us at any time if something feels wrong.{" "}
+              <Link href="/safety" className="underline">
+                Safety tips
+              </Link>
             </p>
           )}
         </section>
@@ -83,6 +87,11 @@ export default async function MatchPage({ params }: PageProps<"/dashboard/matche
             <FeedbackForm matchId={match.id} firstName={name} />
           </section>
         ))}
+      {match.status !== "cancelled" && (
+        <section className="pt-2 text-center">
+          <ReportForm matchId={match.id} firstName={name} />
+        </section>
+      )}
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
     <>
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Logo />
+          <Logo compact />
           <nav className="flex items-center gap-1 text-sm font-medium sm:gap-3">
             <Link href="/dashboard" className="rounded-lg px-2 py-1.5 hover:bg-stone-100">
               Home
@@ -31,6 +31,9 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
             </Link>
             <Link href="/dashboard/billing" className="hidden rounded-lg px-2 py-1.5 hover:bg-stone-100 sm:inline">
               Package
+            </Link>
+            <Link href="/dashboard/account" className="hidden rounded-lg px-2 py-1.5 hover:bg-stone-100 sm:inline">
+              Account
             </Link>
             <Link href="/dashboard/notifications" className="relative rounded-lg px-2 py-1.5 hover:bg-stone-100" aria-label={`Notifications, ${unread} unread`}>
               🔔
@@ -46,7 +49,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
               </Link>
             )}
             <form action={logoutAction}>
-              <button className="rounded-lg px-2 py-1.5 text-stone-500 hover:bg-stone-100">Log out</button>
+              <button className="rounded-lg px-2 py-1.5 whitespace-nowrap text-stone-500 hover:bg-stone-100">Log out</button>
             </form>
           </nav>
         </div>

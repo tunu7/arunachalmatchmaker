@@ -130,6 +130,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </Link>
         </section>
       </div>
+      <p className="text-center text-sm text-stone-500">
+        <Link href="/dashboard/account" className="underline">
+          Account & privacy
+        </Link>{" "}
+        · ID verification, pause, download or delete your data
+      </p>
     </div>
   );
 }

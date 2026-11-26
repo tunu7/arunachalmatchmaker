@@ -84,6 +84,9 @@ const businessSchema = z.object({
     .trim()
     .regex(/^[A-Z0-9-]{1,10}$/, "1–10 capital letters, numbers or dashes"),
   supportEmail: z.union([z.literal(""), z.email("Enter a valid email")]),
+  grievanceName: z.string().trim().max(80),
+  grievanceEmail: z.union([z.literal(""), z.email("Enter a valid email")]),
+  grievancePhone: z.string().trim().max(20),
 });
 
 export async function saveBusinessSettingsAction(_prev: FormState, fd: FormData): Promise<FormState> {

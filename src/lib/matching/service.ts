@@ -58,7 +58,10 @@ export async function loadPool(): Promise<{ pool: PoolEntry[]; pairs: Set<string
       updatedAt: schema.matches.updatedAt,
     })
     .from(schema.matches);
+  // Pairs that must never be proposed: already introduced, or one of them blocked the other.
   const pairs = new Set(allMatches.map((m) => m.key));
+  const blocked = await d.select({ a: schema.blocks.blockerProfileId, b: schema.blocks.blockedProfileId }).from(schema.blocks);
+  for (const bl of blocked) pairs.add(pairKey(bl.a, bl.b));
   const open = new Set<string>();
   const lastClosed = new Map<string, Date>();
   for (const m of allMatches) {
@@ -252,7 +255,7 @@ export async function createManualMatch(aId: string, bId: string, adminId: strin
   const a = pool.find((p) => p.profile.id === aId);
   const b = pool.find((p) => p.profile.id === bId);
   if (!a || !b) return { ok: false as const, error: "Both members must be approved and active." };
-  if (pairs.has(pairKey(aId, bId))) return { ok: false as const, error: "These two have already been introduced." };
+  if (pairs.has(pairKey(aId, bId))) return { ok: false as const, error: "These two have already been introduced, or one has blocked the other." };
   if (a.hasOpen || b.hasOpen) return { ok: false as const, error: "One of them already has an open introduction." };
   const rule = hardRuleViolation(a, b);
   if (rule) return { ok: false as const, error: `Not allowed: ${rule}.` };

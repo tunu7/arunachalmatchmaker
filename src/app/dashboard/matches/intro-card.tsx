@@ -17,6 +17,11 @@ export function IntroCard({ person, whyMatched }: { person: Card; whyMatched: st
           <h2 className="font-serif text-2xl font-semibold text-brand-900">
             {person.firstName}
             {person.age ? <span className="font-normal text-stone-600">, {person.age}</span> : null}
+            {person.idVerified && (
+              <span className="ml-2 inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 align-middle font-sans text-xs font-semibold text-emerald-800">
+                ✓ ID verified
+              </span>
+            )}
           </h2>
           <p className="text-sm text-stone-600">{[person.community, person.occupation].filter(Boolean).join(" · ")}</p>
         </div>

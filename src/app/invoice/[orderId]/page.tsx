@@ -29,7 +29,13 @@ export default async function InvoicePage({ params }: PageProps<"/invoice/[order
 
   const { order, buyer, profile } = row;
   const business = await getBusinessSettings();
-  const tax = taxBreakdown(order.amountPaise, business, profile?.currentState ?? null);
+  const bill = order.billingDetails ?? {
+    name: profile ? displayName(profile) : "Member",
+    phone: buyer.phone,
+    email: buyer.email,
+    state: profile?.currentState ?? null,
+  };
+  const tax = taxBreakdown(order.amountPaise, business, bill.state);
 
   return (
     <div className="min-h-screen bg-stone-100 py-8 print:bg-white print:py-0">
@@ -51,10 +57,10 @@ export default async function InvoicePage({ params }: PageProps<"/invoice/[order
 
         <div className="mt-8 rounded-lg bg-stone-50 p-4 text-sm">
           <div className="text-xs font-semibold tracking-wide text-stone-500 uppercase">Billed to</div>
-          <div className="mt-1 font-medium">{profile ? displayName(profile) : "Member"}</div>
-          <div className="text-stone-600">{buyer.phone}</div>
-          {buyer.email && <div className="text-stone-600">{buyer.email}</div>}
-          {profile?.currentState && <div className="text-stone-600">State: {profile.currentState}</div>}
+          <div className="mt-1 font-medium">{bill.name}</div>
+          <div className="text-stone-600">{bill.phone}</div>
+          {bill.email && <div className="text-stone-600">{bill.email}</div>}
+          {bill.state && <div className="text-stone-600">State: {bill.state}</div>}
         </div>
 
         <table className="mt-8 w-full text-sm">

@@ -54,6 +54,10 @@ export function BusinessForm({ initial, canEdit }: { initial: BusinessSettings; 
         {field("gstin", "GSTIN")}
         {field("gstRatePercent", "GST rate %")}
         {field("sacCode", "SAC code", "Ask your CA for the right code for matchmaking services")}
+        <h3 className="pt-2 font-semibold text-brand-900 sm:col-span-2">Grievance officer (shown on the privacy page — required by the DPDP Act)</h3>
+        {field("grievanceName", "Name")}
+        {field("grievanceEmail", "Email")}
+        {field("grievancePhone", "Phone")}
       </fieldset>
       {canEdit && (
         <button className="btn btn-primary" disabled={pending}>

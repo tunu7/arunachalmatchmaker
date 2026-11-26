@@ -15,6 +15,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const [{ suggestions }] = await d
     .select({ suggestions: sql<number>`count(*) filter (where ${schema.matches.status} in ('suggested', 'both_yes'))::int` })
     .from(schema.matches);
+  const [{ idPending }] = await d
+    .select({ idPending: sql<number>`count(*) filter (where ${schema.idDocuments.status} = 'pending')::int` })
+    .from(schema.idDocuments);
+  const [{ openReports }] = await d
+    .select({ openReports: sql<number>`count(*) filter (where ${schema.reports.status} = 'open')::int` })
+    .from(schema.reports);
   const [{ unread }] = await d
     .select({ unread: sql<number>`count(*)::int` })
     .from(schema.notifications)
@@ -25,12 +31,20 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     { href: "/admin/review", label: "Review queue", count: pending },
     { href: "/admin/members", label: "Members" },
     { href: "/admin/matches", label: "Matches", count: suggestions },
+    { href: "/admin/verification", label: "ID verification", count: idPending },
+    { href: "/admin/reports", label: "Reports & blocks", count: openReports },
     { href: "/admin/payments", label: "Payments" },
     { href: "/admin/packages", label: "Packages" },
     { href: "/admin/tribes", label: "Tribes & clans" },
     { href: "/admin/automation", label: "Automation" },
     { href: "/admin/settings", label: "Business & invoices" },
     { href: "/admin/notifications", label: "Notifications", count: unread },
+    ...(admin.role === "super_admin"
+      ? [
+          { href: "/admin/team", label: "Team" },
+          { href: "/admin/audit", label: "Audit log" },
+        ]
+      : []),
   ];
 
   return (

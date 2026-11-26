@@ -17,6 +17,9 @@ export type BusinessSettings = {
   sacCode: string;
   invoicePrefix: string;
   supportEmail: string;
+  grievanceName: string; // DPDP grievance officer, shown on the privacy page
+  grievanceEmail: string;
+  grievancePhone: string;
 };
 
 export const DEFAULT_BUSINESS: BusinessSettings = {
@@ -29,6 +32,9 @@ export const DEFAULT_BUSINESS: BusinessSettings = {
   sacCode: "",
   invoicePrefix: "AM",
   supportEmail: "",
+  grievanceName: "",
+  grievanceEmail: "",
+  grievancePhone: "",
 };
 
 export async function getBusinessSettings(): Promise<BusinessSettings> {
@@ -112,6 +118,7 @@ export async function fulfillOrder(orderId: string, info: PaymentInfo): Promise<
   const business = await getBusinessSettings();
   const fy = financialYear();
   const now = new Date();
+  const billingDetails = await billingDetailsFor(order.userId);
 
   const done = await d.transaction(async (tx) => {
     // The status condition makes this the single winner if several callers race.
@@ -134,7 +141,7 @@ export async function fulfillOrder(orderId: string, info: PaymentInfo): Promise<
       .onConflictDoUpdate({ target: schema.counters.key, set: { value: sql`${schema.counters.value} + 1` } })
       .returning();
     const invoiceNumber = `${business.invoicePrefix}/${fy}/${String(counter.value).padStart(5, "0")}`;
-    await tx.update(schema.orders).set({ invoiceNumber }).where(eq(schema.orders.id, order.id));
+    await tx.update(schema.orders).set({ invoiceNumber, billingDetails }).where(eq(schema.orders.id, order.id));
 
     const snap = order.packageSnapshot;
     await tx.insert(schema.memberships).values({
@@ -211,4 +218,20 @@ export async function expireMemberships() {
 export async function ordersForUser(userId: string): Promise<Order[]> {
   const d = await db();
   return d.select().from(schema.orders).where(eq(schema.orders.userId, userId)).orderBy(desc(schema.orders.createdAt));
+}
+
+/** Buyer details as they should appear on the invoice (frozen on the order when paid). */
+export async function billingDetailsFor(userId: string) {
+  const d = await db();
+  const [row] = await d
+    .select({ user: schema.users, profile: schema.profiles })
+    .from(schema.users)
+    .leftJoin(schema.profiles, eq(schema.profiles.userId, schema.users.id))
+    .where(eq(schema.users.id, userId));
+  return {
+    name: [row?.profile?.firstName, row?.profile?.lastName].filter(Boolean).join(" ") || "Member",
+    phone: row?.user.phone ?? "",
+    email: row?.user.email ?? null,
+    state: row?.profile?.currentState ?? null,
+  };
 }

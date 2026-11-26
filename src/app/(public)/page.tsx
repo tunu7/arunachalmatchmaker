@@ -16,10 +16,14 @@ const WHY = [
   { title: "Private by design", text: "Your phone number and contact details are shared only when both of you say Yes." },
 ];
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
   await connection();
+  const { deleted } = await searchParams;
   return (
     <>
+      {deleted && (
+        <div className="bg-emerald-50 px-4 py-3 text-center text-sm text-emerald-900">Your account has been deleted. Thank you for being with us — we wish you well. 💛</div>
+      )}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-800 via-brand-700 to-brand-900 text-white">
         <div aria-hidden className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-gold-500/20 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-24 md:grid-cols-[1.2fr_1fr] md:items-center">

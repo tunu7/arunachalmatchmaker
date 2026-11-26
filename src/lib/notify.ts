@@ -26,7 +26,11 @@ export type NotificationType =
   | "admin_match_digest"
   | "admin_match_problem"
   | "admin_both_yes"
-  | "admin_feedback";
+  | "admin_feedback"
+  | "id_verified"
+  | "id_rejected"
+  | "admin_safety_report"
+  | "admin_id_submitted";
 
 type Message = { title: string; body: string; link?: string };
 

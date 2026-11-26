@@ -14,7 +14,11 @@ browse or swipe: they only answer **"Would you like to meet? Yes / No"**.
   (Off/Suggest/Auto), match approvals, manual match builder, Yes/No intro cards, credits on mutual Yes,
   meeting scheduling, reminders/expiry, feedback, matches board.
 
-Phase 4 (launch polish) and the open Phase 3 item (WhatsApp) are in [docs/ROADMAP.md](docs/ROADMAP.md).
+- **Phase 4 built**: ID verification (file deleted after review), block & report with admin queue, suspend,
+  account page (pause, download my data, delete account), super-admin team management, audit log viewer,
+  CSV export, overview trends, grievance officer settings, safety page, security headers.
+
+Before going live, work through **[docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md)**.
 
 ## Run it locally
 
@@ -67,12 +71,18 @@ src/
                        tribes & clans, automation settings, notifications
   app/dashboard/packages, billing   buy a package (Razorpay checkout), credits, payment history
   app/invoice/[orderId]            printable invoice (owner or admin)
-  app/api/photos/[id]  private photo serving (owner or admin only)
+  app/api/photos/[id]  private photo serving (owner, admin, or an introduced member — primary photo only)
+  app/api/id-documents/[id]        ID document (admins only, every view audit-logged)
+  app/api/account/export           "Download my data" (JSON)
+  app/api/admin/members-export     CSV export (super admin, audit-logged)
+  app/dashboard/account            ID verification, pause, download data, delete account
+  app/admin/verification, reports, team, audit   safety queues and super-admin tools
   app/api/razorpay/webhook         payment webhook (signature-verified, idempotent)
   app/api/cron/reconcile           hourly: fulfil missed payments, expire memberships, match reminders/expiry, feedback requests
   app/api/cron/matching            daily 10:00 IST: matching run (respects Off/Suggest/Auto)
   app/dashboard/matches            member: introductions, intro card + Yes/No, meeting, feedback
   app/admin/matches                approvals, board, match detail (meeting, close/undo); members/[id]/match = builder
+  lib/safety.ts, lib/account.ts    block/report, ID review, data export, account deletion, suspension
   lib/matching/                    engine.ts (pure rules + score), service.ts (runs, lifecycle), views.ts (what members may see)
   db/                  Drizzle schema, client (Neon or local PGlite), seed
   lib/                 auth, automated-review, notify, storage, audit, validation, options

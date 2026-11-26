@@ -43,3 +43,11 @@ Answer these before (or during) Phase 1. Defaults in *italics* are what we'll bu
 - Matching needs **both people to have dates left** (switch in Admin → Automation).
 - Same-gender matching is **off** (the engine supports it; needs a profile field for preference if the client wants it).
 - Clan rule: within a tribe marked "clan rules", a pair is never proposed if clans match **or if either clan is missing**.
+
+## Defaults used in Phase 4 (please confirm)
+- **Account deletion** is immediate (no grace period): profile, photos, ID files, introductions and notifications are deleted;
+  unused dates are forfeited; payment records and invoices are kept with the billing name frozen. The phone number becomes free to register again.
+- **Inactive accounts** are not auto-deleted yet — the client must choose a period (e.g. 24 months without login).
+- **ID verification** is optional and shows a "✓ ID verified" badge on the introduction card. Accepted: masked Aadhaar, voter ID, passport, driving licence, PAN.
+- **Blocking** closes the open introduction (no date returned to the blocker automatically — the team can return it when closing).
+- Removing someone from the team turns their number into a suspended member account.

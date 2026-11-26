@@ -5,9 +5,9 @@ export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2">
+    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Arunachal Matchmaker home">
       <span
         aria-hidden
         className={cx(
@@ -17,7 +17,7 @@ export function Logo({ light = false }: { light?: boolean }) {
       >
         A
       </span>
-      <span className={cx("font-serif text-lg font-semibold leading-tight", light ? "text-white" : "text-brand-800")}>
+      <span className={cx("font-serif text-lg font-semibold leading-tight", light ? "text-white" : "text-brand-800", compact && "hidden sm:inline")}>
         Arunachal <span className={light ? "text-gold-400" : "text-gold-700"}>Matchmaker</span>
       </span>
     </Link>

@@ -29,7 +29,7 @@
 - Matches board in admin
 - WhatsApp notifications (after template approval)
 
-## Phase 4 — Polish & launch
+## Phase 4 — Polish & launch ✅ built 2026-11-26 (soft launch pending — see LAUNCH_CHECKLIST.md)
 - Overview analytics, audit log viewer, CSV export
 - ID verification flow, block/report
 - Account deletion & data download

@@ -68,6 +68,7 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
               <li><Link href="/terms" className="hover:text-white">Terms of service</Link></li>
               <li><Link href="/refund-policy" className="hover:text-white">Refund & cancellation</Link></li>
               <li><Link href="/privacy#grievance" className="hover:text-white">Grievance officer</Link></li>
+              <li><Link href="/safety" className="hover:text-white">Dating safety</Link></li>
             </ul>
           </div>
         </div>

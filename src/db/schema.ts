@@ -156,6 +156,7 @@ export const profiles = pgTable(
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     isVerified: boolean("is_verified").notNull().default(false),
     isPaused: boolean("is_paused").notNull().default(false),
+    idVerifiedAt: timestamp("id_verified_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -323,6 +324,8 @@ export const orders = pgTable(
     refundedAt: timestamp("refunded_at", { withTimezone: true }),
     refundNote: text("refund_note"),
     refundedBy: uuid("refunded_by").references(() => users.id),
+    // Buyer details frozen when paid, so invoices survive account deletion (tax records are kept).
+    billingDetails: jsonb("billing_details").$type<{ name: string; phone: string; email: string | null; state: string | null }>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -488,6 +491,70 @@ export const feedback = pgTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("feedback_meeting_from_idx").on(t.meetingId, t.fromProfileId)],
+);
+
+// ---------- Safety: ID verification, blocks, reports ----------
+
+export const ID_DOC_TYPES = ["aadhaar_masked", "voter_id", "passport", "driving_licence", "pan"] as const;
+
+export const idDocuments = pgTable(
+  "id_documents",
+  {
+    id: id(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    docType: text("doc_type", { enum: ID_DOC_TYPES }).notNull(),
+    blobPath: text("blob_path"), // null once the file is deleted after review — only the result is kept
+    contentType: text("content_type").notNull(),
+    status: text("status", { enum: ["pending", "verified", "rejected"] }).notNull().default("pending"),
+    dobMatches: boolean("dob_matches"),
+    note: text("note"), // shown to the member when rejected
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    fileDeletedAt: timestamp("file_deleted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("id_docs_status_idx").on(t.status, t.createdAt)],
+);
+
+export const blocks = pgTable(
+  "blocks",
+  {
+    id: id(),
+    blockerProfileId: uuid("blocker_profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    blockedProfileId: uuid("blocked_profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("blocks_pair_idx").on(t.blockerProfileId, t.blockedProfileId)],
+);
+
+export const REPORT_CATEGORIES = ["inappropriate_behaviour", "harassment", "fake_profile", "safety_concern", "asked_for_money", "other"] as const;
+
+export const reports = pgTable(
+  "reports",
+  {
+    id: id(),
+    reporterProfileId: uuid("reporter_profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    reportedProfileId: uuid("reported_profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    matchId: uuid("match_id").references(() => matches.id, { onDelete: "set null" }),
+    category: text("category", { enum: REPORT_CATEGORIES }).notNull(),
+    details: text("details"),
+    status: text("status", { enum: ["open", "resolved"] }).notNull().default("open"),
+    resolution: text("resolution"),
+    resolvedBy: uuid("resolved_by").references(() => users.id),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reports_status_idx").on(t.status, t.createdAt)],
 );
 
 // ---------- Consent, notes, audit ----------

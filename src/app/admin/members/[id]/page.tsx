@@ -16,6 +16,7 @@ import {
 import { DefinitionList, PageHeader, StatusBadge, formatDate } from "@/components/ui";
 import { DecisionForm, NoteForm, RerunButton } from "./forms";
 import { peopleFor } from "../../matches/data";
+import { AdminDeleteForm, SuspendForm } from "../../safety-forms";
 
 export const metadata: Metadata = { title: "Member" };
 
@@ -60,6 +61,9 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
     .orderBy(desc(schema.matches.createdAt))
     .limit(30);
   const matchPeople = await peopleFor(matchHistory.map((m) => (m.profileAId === p.id ? m.profileBId : m.profileAId)));
+  const reportsAbout = await d.select().from(schema.reports).where(eq(schema.reports.reportedProfileId, p.id));
+  const blockedBy = await d.select({ id: schema.blocks.id }).from(schema.blocks).where(eq(schema.blocks.blockedProfileId, p.id));
+  const [idDoc] = await d.select().from(schema.idDocuments).where(eq(schema.idDocuments.profileId, p.id)).orderBy(desc(schema.idDocuments.createdAt)).limit(1);
   const consents = await d.select().from(schema.consents).where(eq(schema.consents.userId, user.id)).orderBy(desc(schema.consents.grantedAt));
 
   const flaggedFixes = review?.checks
@@ -234,6 +238,25 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
               </>
             ) : (
               <p className="text-sm text-stone-500">No automated review has run for this profile.</p>
+            )}
+          </section>
+
+          <section className="card space-y-3 text-sm">
+            <h2 className="font-semibold text-brand-900">Account & safety</h2>
+            <DefinitionList
+              items={[
+                ["Account", user.status === "active" ? "Active" : user.status === "suspended" ? "Suspended" : "Deleted"],
+                ["Matchmaking", p.isPaused ? "Paused by member" : "Active"],
+                ["ID", p.idVerifiedAt ? `✓ Verified ${formatDate(p.idVerifiedAt)}` : idDoc?.status === "pending" ? <Link key="id" href="/admin/verification" className="text-brand-700 underline">Waiting for check</Link> : idDoc?.status === "rejected" ? "Rejected" : "Not sent"],
+                ["Reports about them", reportsAbout.length ? <Link key="r" href="/admin/reports" className="font-semibold text-red-700 underline">{reportsAbout.length} ({reportsAbout.filter((r) => r.status === "open").length} open)</Link> : "None"],
+                ["Blocked by", `${blockedBy.length} member${blockedBy.length === 1 ? "" : "s"}`],
+              ]}
+            />
+            {user.role === "member" && user.status !== "deleted" && (
+              <div className="space-y-3 border-t border-stone-100 pt-3">
+                <SuspendForm userId={user.id} suspended={user.status === "suspended"} />
+                {admin.role === "super_admin" && <AdminDeleteForm userId={user.id} />}
+              </div>
             )}
           </section>
 

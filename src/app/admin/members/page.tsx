@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, asc, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { REVIEW_STATUSES } from "@/db/schema";
 import { requireAdmin, maskPhone } from "@/lib/auth";
@@ -8,54 +8,21 @@ import { displayName } from "@/lib/profiles";
 import { ageFrom } from "@/lib/validation";
 import { ARUNACHAL_DISTRICTS, GENDERS, RELIGIONS, labelOf } from "@/lib/options";
 import { PageHeader, StatusBadge, formatDate } from "@/components/ui";
+import { memberFilters } from "./filters";
 
 export const metadata: Metadata = { title: "Members" };
 
 const PAGE_SIZE = 50;
 
-function dobCutoff(years: number) {
-  const d = new Date();
-  d.setFullYear(d.getFullYear() - years);
-  return d.toISOString().slice(0, 10);
-}
-
 export default async function MembersPage({ searchParams }: PageProps<"/admin/members">) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const sp = await searchParams;
-  const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const q = get("q").trim();
-  const status = get("status");
-  const gender = get("gender");
-  const tribe = get("tribe");
-  const district = get("district");
-  const religion = get("religion");
-  const ageMin = Number(get("ageMin")) || 0;
-  const ageMax = Number(get("ageMax")) || 0;
-  const page = Math.max(1, Number(get("page")) || 1);
+  const { values, where } = memberFilters(sp);
+  const { q, status, gender, tribe, district, religion, ageMin, ageMax } = values;
+  const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : "") || 1);
 
   const d = await db();
   const tribes = await d.select().from(schema.tribes).orderBy(asc(schema.tribes.sortOrder), asc(schema.tribes.name));
-
-  const where: SQL[] = [eq(schema.users.role, "member")];
-  if (q) {
-    const like = `%${q}%`;
-    where.push(
-      or(
-        ilike(schema.profiles.firstName, like),
-        ilike(schema.profiles.lastName, like),
-        ilike(schema.users.phone, `%${q.replace(/\s/g, "")}%`),
-        ilike(schema.users.email, like),
-        ilike(schema.profiles.occupation, like),
-      )!,
-    );
-  }
-  if ((REVIEW_STATUSES as readonly string[]).includes(status)) where.push(eq(schema.profiles.reviewStatus, status as (typeof REVIEW_STATUSES)[number]));
-  if (gender) where.push(eq(schema.profiles.gender, gender));
-  if (tribe) where.push(eq(schema.profiles.tribeId, tribe));
-  if (district) where.push(eq(schema.profiles.homeDistrict, district));
-  if (religion) where.push(eq(schema.profiles.religion, religion));
-  if (ageMin) where.push(lte(schema.profiles.dateOfBirth, dobCutoff(ageMin)));
-  if (ageMax) where.push(gte(schema.profiles.dateOfBirth, dobCutoff(ageMax + 1)));
 
   const base = d
     .select({ profile: schema.profiles, user: schema.users, tribe: schema.tribes.name })
@@ -82,7 +49,19 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
 
   return (
     <div>
-      <PageHeader title="Members" description={`${total} member${total === 1 ? "" : "s"} match these filters.`} />
+      <PageHeader
+        title="Members"
+        description={`${total} member${total === 1 ? "" : "s"} match these filters.`}
+        actions={
+          admin.role === "super_admin" && total > 0 ? (
+            <a href={qs({ page: "" }).replace("/admin/members?", "/api/admin/members-export?")} className="btn btn-secondary !px-3 !py-1.5 text-sm">
+              Export CSV
+            </a>
+          ) : null
+        }
+      />
+
+      {sp.deleted && <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Account deleted.</div>}
 
       <form className="card mb-5 grid grid-cols-2 gap-3 !p-4 md:grid-cols-4 lg:grid-cols-8">
         <input name="q" defaultValue={q} placeholder="Search name, phone, job…" className="input col-span-2" />
