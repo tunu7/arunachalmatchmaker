@@ -1,0 +1,342 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  timestamp,
+  integer,
+  boolean,
+  date,
+  jsonb,
+  uniqueIndex,
+  index,
+} from "drizzle-orm/pg-core";
+
+const id = () => uuid("id").primaryKey().defaultRandom();
+const createdAt = () =>
+  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+
+// ---------- Auth ----------
+
+export const users = pgTable("users", {
+  id: id(),
+  phone: text("phone").notNull().unique(), // E.164, e.g. +919876543210
+  email: text("email").unique(),
+  role: text("role", { enum: ["member", "admin", "super_admin"] })
+    .notNull()
+    .default("member"),
+  status: text("status", { enum: ["active", "suspended", "deleted"] })
+    .notNull()
+    .default("active"),
+  phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const otpCodes = pgTable(
+  "otp_codes",
+  {
+    id: id(),
+    phone: text("phone").notNull(),
+    codeHash: text("code_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("otp_phone_idx").on(t.phone)],
+);
+
+export const sessions = pgTable("sessions", {
+  id: id(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+});
+
+// ---------- Reference data (admin-managed) ----------
+
+export const tribes = pgTable("tribes", {
+  id: id(),
+  name: text("name").notNull().unique(),
+  enforceClanExogamy: boolean("enforce_clan_exogamy").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const clans = pgTable(
+  "clans",
+  {
+    id: id(),
+    tribeId: uuid("tribe_id")
+      .notNull()
+      .references(() => tribes.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [uniqueIndex("clan_tribe_name_idx").on(t.tribeId, t.name)],
+);
+
+// ---------- Profiles ----------
+
+export const REVIEW_STATUSES = [
+  "draft",
+  "pending",
+  "changes_requested",
+  "approved",
+  "rejected",
+] as const;
+
+export const profiles = pgTable(
+  "profiles",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // basics
+    firstName: text("first_name"),
+    lastName: text("last_name"),
+    gender: text("gender"),
+    dateOfBirth: date("date_of_birth"),
+    heightCm: integer("height_cm"),
+    maritalStatus: text("marital_status"),
+    hasChildren: boolean("has_children"),
+    // location
+    currentCity: text("current_city"),
+    currentState: text("current_state"),
+    homeDistrict: text("home_district"),
+    willingToRelocate: boolean("willing_to_relocate"),
+    // community
+    tribeId: uuid("tribe_id").references(() => tribes.id),
+    subTribe: text("sub_tribe"),
+    clanId: uuid("clan_id").references(() => clans.id),
+    clanOther: text("clan_other"), // free text when clan not in list yet
+    religion: text("religion"),
+    languages: text("languages").array(),
+    // education & work
+    educationLevel: text("education_level"),
+    educationField: text("education_field"),
+    occupation: text("occupation"),
+    employerType: text("employer_type"),
+    incomeBand: text("income_band"),
+    // lifestyle
+    diet: text("diet"),
+    drinks: text("drinks"),
+    smokes: text("smokes"),
+    hobbies: text("hobbies"),
+    // family
+    fatherOccupation: text("father_occupation"),
+    motherOccupation: text("mother_occupation"),
+    siblings: text("siblings"),
+    familyType: text("family_type"),
+    guardianName: text("guardian_name"),
+    guardianPhone: text("guardian_phone"),
+    guardianContactConsent: boolean("guardian_contact_consent"),
+    // text
+    aboutMe: text("about_me"),
+    lookingFor: text("looking_for"),
+    // state
+    completedSteps: text("completed_steps").array().notNull().default([]),
+    reviewStatus: text("review_status", { enum: REVIEW_STATUSES })
+      .notNull()
+      .default("draft"),
+    reviewNote: text("review_note"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    isVerified: boolean("is_verified").notNull().default(false),
+    isPaused: boolean("is_paused").notNull().default(false),
+    version: integer("version").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("profiles_review_status_idx").on(t.reviewStatus),
+    index("profiles_tribe_idx").on(t.tribeId),
+  ],
+);
+
+export const partnerPreferences = pgTable("partner_preferences", {
+  id: id(),
+  profileId: uuid("profile_id")
+    .notNull()
+    .unique()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  ageMin: integer("age_min"),
+  ageMax: integer("age_max"),
+  heightMinCm: integer("height_min_cm"),
+  heightMaxCm: integer("height_max_cm"),
+  tribeIds: uuid("tribe_ids").array().notNull().default([]), // empty = any
+  religions: text("religions").array().notNull().default([]),
+  educationMin: text("education_min"),
+  maritalStatuses: text("marital_statuses").array().notNull().default([]),
+  locations: text("locations"),
+  notes: text("notes"),
+  updatedAt: updatedAt(),
+});
+
+export const photos = pgTable(
+  "photos",
+  {
+    id: id(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    blobPath: text("blob_path").notNull(),
+    contentType: text("content_type").notNull(),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    status: text("status", { enum: ["pending", "approved", "rejected"] })
+      .notNull()
+      .default("pending"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("photos_profile_idx").on(t.profileId)],
+);
+
+// ---------- Automation ----------
+
+export const AUTOMATION_MODES = ["off", "suggest", "auto"] as const;
+export type AutomationMode = (typeof AUTOMATION_MODES)[number];
+
+export const automationSettings = pgTable("automation_settings", {
+  key: text("key").primaryKey(), // e.g. "profile_review"
+  mode: text("mode", { enum: AUTOMATION_MODES }).notNull().default("suggest"),
+  config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+  updatedBy: uuid("updated_by").references(() => users.id),
+  updatedAt: updatedAt(),
+});
+
+export type CheckResult = {
+  key: string;
+  label: string;
+  result: "pass" | "flag" | "fail" | "skipped";
+  reason?: string;
+};
+
+export const automatedReviews = pgTable(
+  "automated_reviews",
+  {
+    id: id(),
+    profileId: uuid("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    profileVersion: integer("profile_version").notNull(),
+    checks: jsonb("checks").$type<CheckResult[]>().notNull(),
+    aiSummary: text("ai_summary"),
+    aiSuggestedFixes: text("ai_suggested_fixes").array(),
+    outcome: text("outcome", { enum: ["pass", "flagged", "failed"] }).notNull(),
+    actionTaken: text("action_taken", {
+      enum: ["auto_approved", "auto_rejected", "queued"],
+    }).notNull(),
+    mode: text("mode", { enum: AUTOMATION_MODES }).notNull(),
+    model: text("model"),
+    overriddenBy: uuid("overridden_by").references(() => users.id),
+    overriddenAt: timestamp("overridden_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("automated_reviews_profile_idx").on(t.profileId)],
+);
+
+// ---------- Notifications ----------
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    link: text("link"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)],
+);
+
+export const notificationDeliveries = pgTable("notification_deliveries", {
+  id: id(),
+  notificationId: uuid("notification_id")
+    .notNull()
+    .references(() => notifications.id, { onDelete: "cascade" }),
+  channel: text("channel", { enum: ["email", "whatsapp", "sms"] }).notNull(),
+  status: text("status", { enum: ["sent", "failed", "skipped"] }).notNull(),
+  providerMessageId: text("provider_message_id"),
+  error: text("error"),
+  createdAt: createdAt(),
+});
+
+// ---------- Packages (used from Phase 2; shown on public site now) ----------
+
+export const packages = pgTable("packages", {
+  id: id(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  pricePaise: integer("price_paise").notNull(),
+  credits: integer("credits").notNull(),
+  validityDays: integer("validity_days").notNull(),
+  features: jsonb("features").$type<string[]>().notNull().default([]),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+// ---------- Consent, notes, audit ----------
+
+export const consents = pgTable("consents", {
+  id: id(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  purpose: text("purpose").notNull(), // terms_privacy | share_with_matches | guardian_contact | marketing
+  version: text("version").notNull(),
+  grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
+  withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  ip: text("ip"),
+  userAgent: text("user_agent"),
+});
+
+export const adminNotes = pgTable("admin_notes", {
+  id: id(),
+  profileId: uuid("profile_id")
+    .notNull()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  authorId: uuid("author_id")
+    .notNull()
+    .references(() => users.id),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+});
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    actorId: uuid("actor_id").references(() => users.id),
+    action: text("action").notNull(),
+    targetType: text("target_type"),
+    targetId: text("target_id"),
+    meta: jsonb("meta").$type<Record<string, unknown>>(),
+    ip: text("ip"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_created_idx").on(t.createdAt)],
+);
+
+export type User = typeof users.$inferSelect;
+export type Profile = typeof profiles.$inferSelect;
+export type Photo = typeof photos.$inferSelect;

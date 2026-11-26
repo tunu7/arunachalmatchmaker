@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fbf7f2;
+  --foreground: #2a1a20;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand-50: #fbf0f3;
+  --color-brand-100: #f6dde5;
+  --color-brand-200: #ecb9c9;
+  --color-brand-500: #a8325a;
+  --color-brand-600: #8e2549;
+  --color-brand-700: #7a1f3d;
+  --color-brand-800: #5e1730;
+  --color-brand-900: #3f0f20;
+  --color-gold-100: #fbefd6;
+  --color-gold-400: #e5b04f;
+  --color-gold-500: #d99a29;
+  --color-gold-700: #9a6713;
+  --color-ink: #2a1a20;
+  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-fraunces);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Shared form control look */
+.input {
+  @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-[15px] text-ink shadow-xs outline-none transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-stone-100;
+}
+.input[aria-invalid="true"] {
+  @apply border-red-500 focus:ring-red-100;
+}
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+}
+.btn-primary {
+  @apply bg-brand-700 text-white hover:bg-brand-800;
+}
+.btn-secondary {
+  @apply border border-stone-300 bg-white text-ink hover:bg-stone-50;
+}
+.btn-gold {
+  @apply bg-gold-500 text-brand-900 hover:bg-gold-400;
+}
+.btn-danger {
+  @apply border border-red-200 bg-white text-red-700 hover:bg-red-50;
+}
+.card {
+  @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6;
+}
+.prose-legal h2 {
+  @apply mt-8 mb-2 font-serif text-xl text-brand-800;
+}
+.prose-legal p,
+.prose-legal li {
+  @apply text-stone-700 leading-relaxed;
+}
+.prose-legal ul {
+  @apply list-disc pl-5 space-y-1;
+}

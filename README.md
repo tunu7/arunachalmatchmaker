@@ -1,0 +1,74 @@
+# Arunachal Matchmaker
+
+A curated matchmaking service for people from (and connected to) Arunachal Pradesh.
+Members register, fill in a detailed profile and buy a package (e.g. 3 curated dates). The
+Arunachal Matchmaker team, helped by automation, reviews profiles and picks matches. Members never
+browse or swipe: they only answer **"Would you like to meet? Yes / No"**.
+
+## Status
+
+**Phase 1 is built** (public site, phone-OTP login, profile wizard, photos, automated review, admin dashboard).
+Phases 2–4 (payments, matchmaking, launch polish) are in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env.local      # then set AUTH_SECRET (openssl rand -base64 32) and ADMIN_PHONE
+npm run dev                     # http://localhost:3000
+```
+
+No database or accounts are needed locally:
+
+- **Database**: with no `DATABASE_URL`, an embedded Postgres (PGlite) is created in `./.data`, migrated and seeded automatically.
+- **Login codes**: with no SMS provider, the 6-digit code is printed in the terminal and shown on the verify page.
+- **Photos**: with no `BLOB_READ_WRITE_TOKEN`, stored privately in `./.data/uploads`.
+- **Email**: printed in the terminal.
+- **AI checks**: skipped (rule checks still run) until `AI_GATEWAY_API_KEY` is set.
+
+Log in with the `ADMIN_PHONE` number to reach `/admin`. Delete `./.data` to start fresh.
+
+## Deploy (Vercel)
+
+1. `npm i -g vercel && vercel login && vercel link`
+2. Add integrations: **Neon** (Postgres), **Blob** (private store), **AI Gateway**, **Resend** (email).
+3. `vercel env pull .env.local`, then `npm run db:migrate && npm run db:seed`.
+4. Set `AUTH_SECRET`, `ADMIN_PHONE`, `NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM` in project env vars.
+5. An SMS/WhatsApp OTP provider must be wired in `src/lib/sms.ts` before production login works.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm run db:generate` | Create a migration after editing `src/db/schema.ts` |
+| `npm run db:migrate` / `db:seed` | Apply migrations / seed reference data to `DATABASE_URL` |
+
+## Code map
+
+```
+src/
+  app/(public)/        home, how-it-works, packages, faq, contact, privacy, terms, refund-policy
+  app/login/           phone → OTP → session (consent for new users)
+  app/dashboard/       member home, 8-step profile wizard, photos, submit, notifications
+  app/admin/           overview, review queue, members (filters), member detail + decision,
+                       tribes & clans, automation settings, notifications
+  app/api/photos/[id]  private photo serving (owner or admin only)
+  db/                  Drizzle schema, client (Neon or local PGlite), seed
+  lib/                 auth, automated-review, notify, storage, audit, validation, options
+drizzle/               SQL migrations
+docs/                  PRD, data model, architecture, compliance, roadmap, open questions
+```
+
+## Documents
+
+| File | What it holds |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Rules and conventions for anyone (or any AI agent) writing code here |
+| [docs/PRD.md](docs/PRD.md) | Product requirements |
+| [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Database tables and fields |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, integrations, flows |
+| [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | DPDP Act, consent, age, safety |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Phases |
+| [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Decisions the client must make |
