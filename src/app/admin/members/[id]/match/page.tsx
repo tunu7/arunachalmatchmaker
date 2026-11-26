@@ -49,7 +49,7 @@ export default async function MatchBuilderPage({ params }: PageProps<"/admin/mem
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <PersonChip p={people.get(c.m.profile.id)} />
                     <div className="flex items-center gap-3">
-                      <span className="font-serif text-2xl font-semibold text-brand-700">{c.score}</span>
+                      <span className="font-serif text-2xl text-brand-700">{c.score}</span>
                       {blocked ? (
                         <span className="text-xs text-stone-500">{blocked}</span>
                       ) : (

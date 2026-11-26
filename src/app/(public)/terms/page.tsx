@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Terms of service" };
 export default function TermsPage() {
   return (
     <article className="prose-legal mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-4xl font-semibold text-brand-900">Terms of service</h1>
+      <h1 className="font-serif text-4xl text-brand-900">Terms of service</h1>
       <LegalDraftNote />
       <h2>Eligibility</h2>
       <p>You must be at least 18 years old, legally able to marry, and genuinely looking for a serious relationship or marriage.</p>

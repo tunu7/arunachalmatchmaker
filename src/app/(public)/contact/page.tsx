@@ -9,7 +9,7 @@ const EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 export default function ContactPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-4xl font-semibold text-brand-900">Contact us</h1>
+      <h1 className="font-serif text-4xl text-brand-900">Contact us</h1>
       <p className="mt-3 text-lg text-stone-600">Questions about joining, packages or your profile? We’re happy to help.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <div className="card">

@@ -27,7 +27,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
           <p className="mt-2 text-stone-600">You don’t have an active package.</p>
         ) : (
           <>
-            <p className="mt-2 font-serif text-4xl font-semibold text-brand-700">{credits.remaining}</p>
+            <p className="mt-2 font-serif text-4xl text-brand-700">{credits.remaining}</p>
             <ul className="mt-4 divide-y divide-stone-100 text-sm">
               {credits.active.map((m) => (
                 <li key={m.id} className="flex justify-between py-2">

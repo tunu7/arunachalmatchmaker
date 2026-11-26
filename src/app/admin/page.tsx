@@ -109,7 +109,7 @@ export default async function AdminOverview() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-serif text-xl font-semibold text-brand-900">Automated review</h2>
+          <h2 className="font-serif text-xl text-brand-900">Automated review</h2>
           <Link href="/admin/automation" className="text-sm text-brand-700 underline">
             Mode: <StatusBadge status={mode} />
           </Link>
@@ -160,7 +160,7 @@ export default async function AdminOverview() {
       </section>
 
       <section>
-        <h2 className="mb-3 font-serif text-xl font-semibold text-brand-900">Trends</h2>
+        <h2 className="mb-3 font-serif text-xl text-brand-900">Trends</h2>
         <div className="grid gap-4 lg:grid-cols-3">
           <ColumnChart title="New members per week" points={trends.signups} />
           <ColumnChart title="Introductions sent per week" points={trends.intros} />

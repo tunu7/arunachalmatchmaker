@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <>
-      <h1 className="font-serif text-2xl font-semibold text-brand-900">{register ? "Create your free account" : "Welcome back"}</h1>
+      <h1 className="font-serif text-2xl text-brand-900">{register ? "Create your free account" : "Welcome back"}</h1>
       <p className="mt-1 text-sm text-stone-600">Enter your mobile number. We’ll send you a 6-digit code — no password needed.</p>
       <PhoneForm />
     </>

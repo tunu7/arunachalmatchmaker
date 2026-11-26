@@ -42,7 +42,7 @@ export default async function InvoicePage({ params }: PageProps<"/invoice/[order
       <div className="mx-auto max-w-3xl bg-white p-8 shadow-sm print:shadow-none sm:p-12">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <div className="font-serif text-2xl font-semibold text-brand-800">{business.legalName}</div>
+            <div className="font-serif text-2xl text-brand-800">{business.legalName}</div>
             {business.address && <p className="mt-1 text-sm whitespace-pre-line text-stone-600">{business.address}</p>}
             <p className="text-sm text-stone-600">{business.state}</p>
             {business.gstin && <p className="text-sm text-stone-600">GSTIN: {business.gstin}</p>}

@@ -11,26 +11,26 @@ const NAV = [
 export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
-          <Logo />
-          <nav className="hidden items-center gap-6 text-sm font-medium text-stone-700 md:flex">
+      <header className="sticky top-0 z-30 border-b border-stone-200/60 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4">
+          <Logo compact />
+          <nav className="hidden items-center gap-8 text-[13px] tracking-wide text-stone-600 md:flex">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="hover:text-brand-700">
+              <Link key={n.href} href={n.href} className="transition hover:text-ink">
                 {n.label}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="btn btn-secondary !px-3 !py-2 whitespace-nowrap">
+          <div className="flex items-center gap-4">
+            <Link href="/login" className="text-[13px] tracking-wide whitespace-nowrap text-stone-600 transition hover:text-ink">
               Log in
             </Link>
-            <Link href="/login?register=1" className="btn btn-primary !px-3 !py-2 whitespace-nowrap">
-              Register<span className="hidden sm:inline"> free</span>
+            <Link href="/login?register=1" className="btn btn-primary !px-4 !py-2 text-[13px] whitespace-nowrap">
+              Register
             </Link>
           </div>
         </div>
-        <nav className="flex gap-5 overflow-x-auto px-4 pb-2 text-sm font-medium text-stone-700 md:hidden">
+        <nav className="flex gap-6 overflow-x-auto px-5 pb-3 text-[13px] tracking-wide text-stone-600 md:hidden">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="whitespace-nowrap">
               {n.label}
@@ -41,20 +41,20 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="bg-brand-900 text-brand-100">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+      <footer className="border-t border-stone-200/80">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <Logo light />
-            <p className="mt-3 text-sm text-brand-200">
-              Personal, private matchmaking for the people of Arunachal Pradesh. Every profile is reviewed, every match is hand-picked.
+            <Logo />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-500">
+              Personal, private matchmaking for the people of Arunachal Pradesh.
             </p>
           </div>
           <div className="text-sm">
-            <div className="mb-2 font-semibold text-white">Explore</div>
-            <ul className="space-y-1.5">
+            <div className="eyebrow mb-4 !text-stone-400">Explore</div>
+            <ul className="space-y-2.5 text-stone-600">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="hover:text-white">
+                  <Link href={n.href} className="transition hover:text-ink">
                     {n.label}
                   </Link>
                 </li>
@@ -62,18 +62,18 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
             </ul>
           </div>
           <div className="text-sm">
-            <div className="mb-2 font-semibold text-white">Legal</div>
-            <ul className="space-y-1.5">
-              <li><Link href="/privacy" className="hover:text-white">Privacy policy</Link></li>
-              <li><Link href="/terms" className="hover:text-white">Terms of service</Link></li>
-              <li><Link href="/refund-policy" className="hover:text-white">Refund & cancellation</Link></li>
-              <li><Link href="/privacy#grievance" className="hover:text-white">Grievance officer</Link></li>
-              <li><Link href="/safety" className="hover:text-white">Dating safety</Link></li>
+            <div className="eyebrow mb-4 !text-stone-400">Legal</div>
+            <ul className="space-y-2.5 text-stone-600">
+              <li><Link href="/privacy" className="transition hover:text-ink">Privacy policy</Link></li>
+              <li><Link href="/terms" className="transition hover:text-ink">Terms of service</Link></li>
+              <li><Link href="/refund-policy" className="transition hover:text-ink">Refund & cancellation</Link></li>
+              <li><Link href="/privacy#grievance" className="transition hover:text-ink">Grievance officer</Link></li>
+              <li><Link href="/safety" className="transition hover:text-ink">Dating safety</Link></li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10 py-4 text-center text-xs text-brand-200">
-          © {new Date().getFullYear()} Arunachal Matchmaker. Members must be 18 or older.
+        <div className="mx-auto max-w-6xl border-t border-stone-200/80 px-5 py-6 text-xs tracking-wide text-stone-400">
+          © {new Date().getFullYear()} Arunachal Matchmaker · Members must be 18 or older
         </div>
       </footer>
     </>

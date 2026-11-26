@@ -25,7 +25,7 @@ export default async function AdminPackagesPage() {
       {list.map((p) => (
         <section key={p.id} className="card">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif text-xl font-semibold text-brand-900">{p.name}</h2>
+            <h2 className="font-serif text-xl text-brand-900">{p.name}</h2>
             <span className="text-sm text-stone-500">
               {p.pricePaise > 0 ? formatINR(p.pricePaise) : "No price yet"} · {p.isActive ? "On sale" : "Hidden"}
             </span>
@@ -36,7 +36,7 @@ export default async function AdminPackagesPage() {
 
       {canEdit && (
         <section className="card border-dashed">
-          <h2 className="mb-4 font-serif text-xl font-semibold text-brand-900">Add a package</h2>
+          <h2 className="mb-4 font-serif text-xl text-brand-900">Add a package</h2>
           <PackageForm pkg={null} canEdit />
         </section>
       )}

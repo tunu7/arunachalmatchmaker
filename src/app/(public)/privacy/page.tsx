@@ -11,7 +11,7 @@ export default async function PrivacyPage() {
   const g = [b.grievanceName && `Name: ${b.grievanceName}`, b.grievanceEmail && `Email: ${b.grievanceEmail}`, b.grievancePhone && `Phone: ${b.grievancePhone}`].filter(Boolean);
   return (
     <article className="prose-legal mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-4xl font-semibold text-brand-900">Privacy policy</h1>
+      <h1 className="font-serif text-4xl text-brand-900">Privacy policy</h1>
       <LegalDraftNote />
       <p>
         Arunachal Matchmaker (“we”) runs a personal matchmaking service. This notice explains what personal data we collect, why, who can see

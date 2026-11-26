@@ -24,7 +24,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-semibold text-brand-900">Hello{profile.firstName ? `, ${profile.firstName}` : ""} 👋</h1>
+        <h1 className="font-serif text-3xl text-brand-900">Hello{profile.firstName ? `, ${profile.firstName}` : ""} 👋</h1>
         <p className="mt-1 text-stone-600">Here’s where things stand with your matchmaking.</p>
       </div>
 
@@ -96,7 +96,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <h2 className="font-semibold text-brand-900">Your package</h2>
           {credits.active.length > 0 ? (
             <>
-              <p className="mt-2 font-serif text-3xl font-semibold text-brand-700">
+              <p className="mt-2 font-serif text-3xl text-brand-700">
                 {credits.remaining} <span className="text-base font-normal text-stone-600">dates left</span>
               </p>
               <p className="text-sm text-stone-500">Valid until {formatDate(credits.nextExpiry)}</p>

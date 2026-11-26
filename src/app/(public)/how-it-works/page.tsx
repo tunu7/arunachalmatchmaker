@@ -37,7 +37,7 @@ const STEPS = [
 export default function HowItWorksPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-4xl font-semibold text-brand-900">How it works</h1>
+      <h1 className="font-serif text-4xl text-brand-900">How it works</h1>
       <p className="mt-3 text-lg text-stone-600">
         Arunachal Matchmaker is not a dating app. There is no swiping and no browsing — our team does the searching for you.
       </p>

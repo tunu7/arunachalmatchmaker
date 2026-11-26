@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Refund & cancellation policy" };
 export default function RefundPage() {
   return (
     <article className="prose-legal mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-4xl font-semibold text-brand-900">Refund & cancellation policy</h1>
+      <h1 className="font-serif text-4xl text-brand-900">Refund & cancellation policy</h1>
       <LegalDraftNote />
       <p>The final refund terms are being confirmed. The points below are placeholders for the client to decide:</p>
       <ul>

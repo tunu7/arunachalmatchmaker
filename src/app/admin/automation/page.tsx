@@ -33,7 +33,7 @@ export default async function AutomationPage() {
       )}
 
       <section className="card">
-        <h2 className="font-serif text-xl font-semibold text-brand-900">Profile review</h2>
+        <h2 className="font-serif text-xl text-brand-900">Profile review</h2>
         <p className="mt-1 text-sm text-stone-600">
           Runs when a member submits their profile. Checks: complete profile, minimum age, phone verified, enough photos, no contact details in
           text, possible duplicate, clan given where needed, and (with AI, {AI_MODEL}) photo and text checks.
@@ -44,7 +44,7 @@ export default async function AutomationPage() {
       </section>
 
       <section className="card mt-6">
-        <h2 className="font-serif text-xl font-semibold text-brand-900">Matchmaking</h2>
+        <h2 className="font-serif text-xl text-brand-900">Matchmaking</h2>
         <p className="mt-1 text-sm text-stone-600">
           Runs every morning at 10:00 for approved members with dates left and no open introduction. Never broken: clan rules, both people’s
           age/community/faith/marital preferences, no pair introduced twice, one open introduction per person. {matchSetting.config.useAi ? "AI reads the top 5 candidates’ own words (no names, contacts, clans or income) to pick the best fit and write “why we matched you”." : ""}

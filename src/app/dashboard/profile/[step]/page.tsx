@@ -174,7 +174,7 @@ export default async function ProfileStepPage({ params }: PageProps<"/dashboard/
       <p className="text-sm text-stone-500">
         Step {idx + 1} of {STEPS.length}
       </p>
-      <h1 className="mb-5 font-serif text-2xl font-semibold text-brand-900 sm:text-3xl">{STEPS[idx].title}</h1>
+      <h1 className="mb-5 font-serif text-2xl text-brand-900 sm:text-3xl">{STEPS[idx].title}</h1>
 
       {profile.reviewStatus === "approved" && (
         <div className="mb-5">

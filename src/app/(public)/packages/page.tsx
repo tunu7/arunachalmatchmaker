@@ -8,7 +8,7 @@ export default async function PackagesPage() {
   await connection();
   return (
     <div className="mx-auto max-w-6xl px-4 py-14">
-      <h1 className="text-center font-serif text-4xl font-semibold text-brand-900">Packages</h1>
+      <h1 className="text-center font-serif text-4xl text-brand-900">Packages</h1>
       <p className="mx-auto mt-3 max-w-2xl text-center text-stone-600">
         Registration and profile review are free. Once your profile is approved, choose how many curated dates you’d like. A date is counted
         only when <strong>both of you say Yes</strong> to meeting.

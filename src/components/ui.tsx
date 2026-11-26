@@ -7,18 +7,18 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Arunachal Matchmaker home">
+    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Arunachal Matchmaker home">
       <span
         aria-hidden
         className={cx(
-          "grid h-9 w-9 place-items-center rounded-full font-serif text-lg font-semibold",
-          light ? "bg-white/15 text-white" : "bg-brand-700 text-gold-400",
+          "grid h-8 w-8 place-items-center rounded-full border font-serif text-base italic",
+          light ? "border-white/40 text-white" : "border-brand-900/70 text-brand-900",
         )}
       >
         A
       </span>
-      <span className={cx("font-serif text-lg font-semibold leading-tight", light ? "text-white" : "text-brand-800", compact && "hidden sm:inline")}>
-        Arunachal <span className={light ? "text-gold-400" : "text-gold-700"}>Matchmaker</span>
+      <span className={cx("font-serif text-[1.15rem] leading-tight tracking-tight", light ? "text-white" : "text-brand-900", compact && "hidden sm:inline")}>
+        Arunachal <span className={cx("italic", light ? "text-gold-300" : "text-gold-700")}>Matchmaker</span>
       </span>
     </Link>
   );
@@ -28,7 +28,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="font-serif text-2xl font-semibold text-brand-900 sm:text-3xl">{title}</h1>
+        <h1 className="font-serif text-2xl text-brand-900 sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-stone-600">{description}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
@@ -108,7 +108,7 @@ export function Stat({ label, value, href, hint }: { label: string; value: React
   const inner = (
     <div className="card h-full !p-4">
       <div className="text-sm text-stone-500">{label}</div>
-      <div className="mt-1 font-serif text-3xl font-semibold text-brand-900">{value}</div>
+      <div className="mt-1 font-serif text-3xl text-brand-900">{value}</div>
       {hint && <div className="mt-1 text-xs text-stone-500">{hint}</div>}
     </div>
   );

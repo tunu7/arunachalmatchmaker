@@ -44,9 +44,9 @@ export default async function MemberPackagesPage() {
       <div className="grid gap-6 md:grid-cols-3">
         {list.map((p, i) => (
           <div key={p.id} className={cx("card flex flex-col", i === 1 && "ring-2 ring-gold-500")}>
-            <h2 className="font-serif text-2xl font-semibold text-brand-900">{p.name}</h2>
+            <h2 className="font-serif text-2xl text-brand-900">{p.name}</h2>
             <div className="mt-2 text-stone-600">
-              <span className="font-serif text-4xl font-semibold text-brand-700">{p.credits}</span> curated dates
+              <span className="font-serif text-4xl text-brand-700">{p.credits}</span> curated dates
             </div>
             <div className="mt-1 text-lg font-semibold">{p.pricePaise > 0 ? formatINR(p.pricePaise) : "Price coming soon"}</div>
             <ul className="mt-5 flex-1 space-y-2 text-sm text-stone-700">

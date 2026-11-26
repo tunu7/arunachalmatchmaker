@@ -76,7 +76,7 @@ function FieldView({ field: f, values, errors }: { field: Field; values: Values;
   if (f.type === "heading") {
     return (
       <div className="pt-2 sm:col-span-2">
-        <h3 className="font-serif text-lg font-semibold text-brand-800">{f.label}</h3>
+        <h3 className="font-serif text-lg text-brand-800">{f.label}</h3>
         {f.help && <p className="text-sm text-stone-500">{f.help}</p>}
       </div>
     );

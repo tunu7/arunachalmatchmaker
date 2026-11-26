@@ -16,7 +16,7 @@ const FAQ = [
 export default function FaqPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-4xl font-semibold text-brand-900">Frequently asked questions</h1>
+      <h1 className="font-serif text-4xl text-brand-900">Frequently asked questions</h1>
       <div className="mt-8 space-y-3">
         {FAQ.map(([q, a]) => (
           <details key={q} className="card group !py-4">

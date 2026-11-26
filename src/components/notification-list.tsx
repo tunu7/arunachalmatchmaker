@@ -14,7 +14,7 @@ export function NotificationList({
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="font-serif text-3xl font-semibold text-brand-900">Notifications</h1>
+        <h1 className="font-serif text-3xl text-brand-900">Notifications</h1>
         {hasUnread && (
           <form action={markAllRead}>
             <button className="btn btn-secondary !py-1.5 text-xs">Mark all as read</button>

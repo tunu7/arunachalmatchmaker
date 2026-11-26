@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fbf7f2;
-  --foreground: #2a1a20;
+  --background: #faf8f4;
+  --foreground: #1f1619;
 }
 
 @theme inline {
@@ -17,13 +17,13 @@
   --color-brand-700: #7a1f3d;
   --color-brand-800: #5e1730;
   --color-brand-900: #3f0f20;
-  --color-gold-50: #fdf8ec;
-  --color-gold-100: #fbefd6;
-  --color-gold-300: #f0cf8a;
-  --color-gold-400: #e5b04f;
-  --color-gold-500: #d99a29;
-  --color-gold-700: #9a6713;
-  --color-ink: #2a1a20;
+  --color-gold-50: #faf6ee;
+  --color-gold-100: #f3eadb;
+  --color-gold-300: #dcc49a;
+  --color-gold-400: #c9a96e;
+  --color-gold-500: #b8925a;
+  --color-gold-700: #87683a;
+  --color-ink: #1f1619;
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-fraunces);
 }
@@ -33,21 +33,33 @@ body {
   color: var(--foreground);
 }
 
+/* Serif display type: light and slightly tight for a calm, editorial feel */
+.font-serif {
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+}
+.eyebrow {
+  @apply text-[11px] font-medium tracking-[0.22em] text-gold-700 uppercase;
+}
+.hairline {
+  @apply h-px w-12 bg-gold-400;
+}
+
 /* Shared form control look */
 .input {
-  @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-[15px] text-ink shadow-xs outline-none transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-stone-100;
+  @apply w-full rounded-md border border-stone-300/80 bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition placeholder:text-stone-400 focus:border-brand-700 focus:ring-1 focus:ring-brand-700 disabled:bg-stone-100;
 }
 .input[aria-invalid="true"] {
   @apply border-red-500 focus:ring-red-100;
 }
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
 }
 .btn-primary {
-  @apply bg-brand-700 text-white hover:bg-brand-800;
+  @apply bg-brand-900 text-white hover:bg-brand-800;
 }
 .btn-secondary {
-  @apply border border-stone-300 bg-white text-ink hover:bg-stone-50;
+  @apply border border-stone-300 bg-transparent text-ink hover:border-ink;
 }
 .btn-gold {
   @apply bg-gold-500 text-brand-900 hover:bg-gold-400;
@@ -56,10 +68,10 @@ body {
   @apply border border-red-200 bg-white text-red-700 hover:bg-red-50;
 }
 .card {
-  @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6;
+  @apply rounded-xl border border-stone-200/80 bg-white p-5 sm:p-7;
 }
 .prose-legal h2 {
-  @apply mt-8 mb-2 font-serif text-xl text-brand-800;
+  @apply mt-10 mb-3 font-serif text-2xl text-brand-900;
 }
 .prose-legal p,
 .prose-legal li {

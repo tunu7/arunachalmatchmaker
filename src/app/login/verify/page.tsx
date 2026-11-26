@@ -21,7 +21,7 @@ export default async function VerifyPage() {
 
   return (
     <>
-      <h1 className="font-serif text-2xl font-semibold text-brand-900">Enter your code</h1>
+      <h1 className="font-serif text-2xl text-brand-900">Enter your code</h1>
       <p className="mt-1 text-sm text-stone-600">
         We sent a 6-digit code to <strong>{maskPhone(phone)}</strong>.{" "}
         <Link href="/login" className="text-brand-700 underline">

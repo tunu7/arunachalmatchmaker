@@ -14,7 +14,7 @@ export function IntroCard({ person, whyMatched }: { person: Card; whyMatched: st
       </div>
       <div className="space-y-3 p-5">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-brand-900">
+          <h2 className="font-serif text-2xl text-brand-900">
             {person.firstName}
             {person.age ? <span className="font-normal text-stone-600">, {person.age}</span> : null}
             {person.idVerified && (

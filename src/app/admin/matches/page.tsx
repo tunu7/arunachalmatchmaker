@@ -88,7 +88,7 @@ export default async function MatchesPage({ searchParams }: PageProps<"/admin/ma
                   <PersonChip p={people.get(m.profileBId)} big />
                 </div>
                 <div className="text-right">
-                  <div className="font-serif text-3xl font-semibold text-brand-700">{m.score}</div>
+                  <div className="font-serif text-3xl text-brand-700">{m.score}</div>
                   <div className="text-xs text-stone-500">score · {m.source === "auto" ? "automatic" : "manual"}</div>
                 </div>
               </div>

@@ -15,7 +15,7 @@ const TIPS = [
 export default function SafetyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-4xl font-semibold text-brand-900">Meeting safely</h1>
+      <h1 className="font-serif text-4xl text-brand-900">Meeting safely</h1>
       <p className="mt-3 text-lg text-stone-600">
         Every member is phone-verified and reviewed by our team, and many verify their ID. Still, a first meeting is with someone new — these simple habits help.
       </p>
