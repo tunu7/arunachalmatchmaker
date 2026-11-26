@@ -35,3 +35,11 @@ Answer these before (or during) Phase 1. Defaults in *italics* are what we'll bu
 22. Domain name (e.g. arunachalmatchmaker.com / .in)?
 23. Success stories, testimonials, matchmaker bios?
 24. Grievance officer name and contact for the privacy policy?
+
+## Defaults used in Phase 3 (please confirm)
+- A date (credit) is used from each person only when **both say Yes**; closing an introduction can give it back.
+- Phone numbers are shared with each other when the team sets the meeting (tick box, on by default).
+- Members get **3 days** to answer, one reminder after **48 hours**, and a **2-day pause** after a No/expiry. All editable in Admin → Automation.
+- Matching needs **both people to have dates left** (switch in Admin → Automation).
+- Same-gender matching is **off** (the engine supports it; needs a profile field for preference if the client wants it).
+- Clan rule: within a tribe marked "clan rules", a pair is never proposed if clans match **or if either clan is missing**.

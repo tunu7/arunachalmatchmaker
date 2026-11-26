@@ -37,7 +37,7 @@ export default function PrivacyPage() {
       <h2>Who can see your data</h2>
       <ul>
         <li>Our matchmaking team, who see your full profile. Access to identity documents is logged.</li>
-        <li>A person we propose to you sees only a short introduction: first name, age, community, occupation, a photo and a few lines about you.</li>
+        <li>A person we propose to you sees only a short introduction: first name, age, community, occupation, your main photo and a few lines about you, plus a line on what you have in common (for example faith, community or where you live).</li>
         <li>Your contact details are shared with a match only after you both say Yes.</li>
         <li>Service providers who help us run the service (hosting, payments, messaging), only for that purpose.</li>
       </ul>

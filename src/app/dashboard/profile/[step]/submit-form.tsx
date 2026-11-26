@@ -53,7 +53,8 @@ export function SubmitForm({ missing, status, backHref }: { missing: { slug: str
               <input type="checkbox" name="shareConsent" defaultChecked={state.values?.shareConsent === true} className="mt-0.5 h-4 w-4 accent-brand-700" />
               <span>
                 I agree that Arunachal Matchmaker may show a short introduction (first name, age, community, occupation, main photo and a few lines about
-                me) to people the team proposes as my match. My contact details are shared only if we both say Yes.
+                me), with a line on what we have in common (for example faith, community or where we live), to people the team proposes as my
+                match. My contact details are shared only if we both say Yes.
               </span>
             </label>
             {state.errors?.shareConsent && <p className="ml-6 text-sm text-red-600">{state.errors.shareConsent}</p>}

@@ -85,4 +85,4 @@ export const STEPS = [
 ] as const;
 export type StepSlug = (typeof STEPS)[number]["slug"];
 
-export const CONSENT_VERSION = "2026-11-v1";
+export const CONSENT_VERSION = "2026-11-v2"; // v2: introduction also says why we matched you

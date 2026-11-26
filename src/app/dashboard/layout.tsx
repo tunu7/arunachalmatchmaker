@@ -23,9 +23,13 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
               Home
             </Link>
             <Link href="/dashboard/profile/basics" className="rounded-lg px-2 py-1.5 hover:bg-stone-100">
-              My profile
+              <span className="sm:hidden">Profile</span>
+              <span className="hidden sm:inline">My profile</span>
             </Link>
-            <Link href="/dashboard/billing" className="rounded-lg px-2 py-1.5 hover:bg-stone-100">
+            <Link href="/dashboard/matches" className="rounded-lg px-2 py-1.5 hover:bg-stone-100">
+              Matches
+            </Link>
+            <Link href="/dashboard/billing" className="hidden rounded-lg px-2 py-1.5 hover:bg-stone-100 sm:inline">
               Package
             </Link>
             <Link href="/dashboard/notifications" className="relative rounded-lg px-2 py-1.5 hover:bg-stone-100" aria-label={`Notifications, ${unread} unread`}>

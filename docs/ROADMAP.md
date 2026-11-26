@@ -20,7 +20,7 @@
 - Invoices, payment list in admin, refund marking
 - Payment notifications
 
-## Phase 3 — Matchmaking
+## Phase 3 — Matchmaking ✅ built 2026-11-26 (except WhatsApp — needs a provider and approved templates)
 - Matching engine: hard filters (incl. clan rules), score, AI re-ranking, "why we matched you"
 - Daily automated match runs; Match approvals screen (Suggest mode) → Auto mode once trusted
 - "Want to meet?" Yes/No via in-app, email link and WhatsApp buttons; credit charging

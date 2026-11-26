@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, or } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { audit } from "@/lib/audit";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/options";
 import { DefinitionList, PageHeader, StatusBadge, formatDate } from "@/components/ui";
 import { DecisionForm, NoteForm, RerunButton } from "./forms";
+import { peopleFor } from "../../matches/data";
 
 export const metadata: Metadata = { title: "Member" };
 
@@ -52,6 +53,13 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
     .orderBy(desc(schema.adminNotes.createdAt));
   const credits = await getCreditSummary(user.id);
   const orders = (await ordersForUser(user.id)).filter((o) => o.status !== "created");
+  const matchHistory = await d
+    .select()
+    .from(schema.matches)
+    .where(or(eq(schema.matches.profileAId, p.id), eq(schema.matches.profileBId, p.id)))
+    .orderBy(desc(schema.matches.createdAt))
+    .limit(30);
+  const matchPeople = await peopleFor(matchHistory.map((m) => (m.profileAId === p.id ? m.profileBId : m.profileAId)));
   const consents = await d.select().from(schema.consents).where(eq(schema.consents.userId, user.id)).orderBy(desc(schema.consents.grantedAt));
 
   const flaggedFixes = review?.checks
@@ -75,7 +83,16 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
               {p.dateOfBirth && `, ${ageFrom(p.dateOfBirth)} yrs`} · {tribe?.name ?? "—"} · {p.currentCity ?? "—"} · Joined {formatDate(p.createdAt)}
             </>
           }
-          actions={<StatusBadge status={p.reviewStatus} />}
+          actions={
+            <>
+              {p.reviewStatus === "approved" && (
+                <Link href={`/admin/members/${p.id}/match`} className="btn btn-primary !px-3 !py-1.5 text-sm">
+                  Find a match
+                </Link>
+              )}
+              <StatusBadge status={p.reviewStatus} />
+            </>
+          }
         />
       </div>
 
@@ -217,6 +234,31 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
               </>
             ) : (
               <p className="text-sm text-stone-500">No automated review has run for this profile.</p>
+            )}
+          </section>
+
+          <section className="card text-sm">
+            <h2 className="mb-2 font-semibold text-brand-900">Introductions</h2>
+            {matchHistory.length === 0 ? (
+              <p className="text-stone-500">None yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {matchHistory.map((m) => {
+                  const other = matchPeople.get(m.profileAId === p.id ? m.profileBId : m.profileAId);
+                  const mine = m.profileAId === p.id ? m.aResponse : m.bResponse;
+                  return (
+                    <li key={m.id} className="flex items-center justify-between gap-2">
+                      <Link href={`/admin/matches/${m.id}`} className="truncate text-brand-700 underline">
+                        {other?.name ?? "—"}
+                      </Link>
+                      <span className="flex shrink-0 items-center gap-1 text-xs text-stone-500">
+                        {m.sentAt && mine !== "pending" && <span>said {mine}</span>}
+                        <StatusBadge status={m.status} />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </section>
 

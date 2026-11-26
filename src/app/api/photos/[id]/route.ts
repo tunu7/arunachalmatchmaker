@@ -2,10 +2,11 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getCurrentUser, isAdminRole } from "@/lib/auth";
 import { getPrivate } from "@/lib/storage";
+import { canSeePrimaryPhoto } from "@/lib/matching/service";
 
 /**
  * Serves a private photo to: the member who owns it, or an admin.
- * (Phase 3: also to a member who has been proposed this person as a match.)
+ * A member who has been introduced to this person may see only their primary photo.
  */
 export async function GET(_req: Request, ctx: RouteContext<"/api/photos/[id]">) {
   const { id } = await ctx.params;
@@ -21,7 +22,10 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/photos/[id]">) 
     .where(eq(schema.photos.id, id));
   if (!row) return new Response("Not found", { status: 404 });
 
-  const allowed = row.ownerId === user.id || isAdminRole(user.role);
+  const allowed =
+    row.ownerId === user.id ||
+    isAdminRole(user.role) ||
+    (row.photo.isPrimary && row.photo.status !== "rejected" && (await canSeePrimaryPhoto(user.id, row.photo.profileId)));
   if (!allowed) return new Response("Not found", { status: 404 });
 
   const data = await getPrivate(row.photo.blobPath);

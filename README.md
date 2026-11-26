@@ -10,8 +10,11 @@ browse or swipe: they only answer **"Would you like to meet? Yes / No"**.
 - **Phase 1 built**: public site, phone-OTP login, profile wizard, photos, automated review, admin dashboard.
 - **Phase 2 built**: packages (admin-editable), Razorpay checkout + webhook + hourly reconcile, credits (memberships),
   GST-aware invoices, payments admin with refund recording.
+- **Phase 3 built**: matching engine (hard rules incl. clan exogamy, scoring, optional AI re-ranking), daily run
+  (Off/Suggest/Auto), match approvals, manual match builder, Yes/No intro cards, credits on mutual Yes,
+  meeting scheduling, reminders/expiry, feedback, matches board.
 
-Phases 3–4 (matchmaking, launch polish) are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Phase 4 (launch polish) and the open Phase 3 item (WhatsApp) are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Run it locally
 
@@ -66,7 +69,11 @@ src/
   app/invoice/[orderId]            printable invoice (owner or admin)
   app/api/photos/[id]  private photo serving (owner or admin only)
   app/api/razorpay/webhook         payment webhook (signature-verified, idempotent)
-  app/api/cron/reconcile           hourly: fulfil missed payments, expire memberships
+  app/api/cron/reconcile           hourly: fulfil missed payments, expire memberships, match reminders/expiry, feedback requests
+  app/api/cron/matching            daily 10:00 IST: matching run (respects Off/Suggest/Auto)
+  app/dashboard/matches            member: introductions, intro card + Yes/No, meeting, feedback
+  app/admin/matches                approvals, board, match detail (meeting, close/undo); members/[id]/match = builder
+  lib/matching/                    engine.ts (pure rules + score), service.ts (runs, lifecycle), views.ts (what members may see)
   db/                  Drizzle schema, client (Neon or local PGlite), seed
   lib/                 auth, automated-review, notify, storage, audit, validation, options
 drizzle/               SQL migrations

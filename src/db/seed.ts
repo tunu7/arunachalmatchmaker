@@ -83,6 +83,17 @@ export const DEFAULT_AUTOMATION = {
     mode: "suggest" as const,
     config: { minAge: 18, minAgeMale: 21, minAgeFemale: 18, minPhotos: 2, minAboutLength: 80, useAi: true },
   },
+  matchmaking: {
+    mode: "suggest" as const,
+    config: {
+      respondDays: 3, // days a member has to answer "Would you like to meet?"
+      reminderAfterHours: 48, // one reminder if no answer yet
+      cooloffDays: 2, // pause after a declined / expired introduction
+      minScore: 30, // suggestions below this score are not made
+      useAi: true, // AI re-ranks the top candidates and writes "why we matched you"
+      requireBothPaid: true, // both people need dates left in an active package
+    },
+  },
 };
 
 /** Idempotent: only inserts reference data that is missing. */

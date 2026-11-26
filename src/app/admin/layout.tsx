@@ -12,6 +12,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     .select({ pending: sql<number>`count(*)::int` })
     .from(schema.profiles)
     .where(eq(schema.profiles.reviewStatus, "pending"));
+  const [{ suggestions }] = await d
+    .select({ suggestions: sql<number>`count(*) filter (where ${schema.matches.status} in ('suggested', 'both_yes'))::int` })
+    .from(schema.matches);
   const [{ unread }] = await d
     .select({ unread: sql<number>`count(*)::int` })
     .from(schema.notifications)
@@ -21,6 +24,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     { href: "/admin", label: "Overview" },
     { href: "/admin/review", label: "Review queue", count: pending },
     { href: "/admin/members", label: "Members" },
+    { href: "/admin/matches", label: "Matches", count: suggestions },
     { href: "/admin/payments", label: "Payments" },
     { href: "/admin/packages", label: "Packages" },
     { href: "/admin/tribes", label: "Tribes & clans" },

@@ -379,6 +379,117 @@ export const counters = pgTable("counters", {
   value: integer("value").notNull().default(0),
 });
 
+// ---------- Matchmaking ----------
+
+export const MATCH_STATUSES = [
+  "suggested", // created by automation, waiting for an admin to approve (Suggest mode)
+  "awaiting_response", // "Would you like to meet?" sent to both
+  "both_yes",
+  "declined",
+  "expired",
+  "date_scheduled",
+  "completed",
+  "cancelled",
+] as const;
+export type MatchStatus = (typeof MATCH_STATUSES)[number];
+export const OPEN_MATCH_STATUSES: MatchStatus[] = ["suggested", "awaiting_response", "both_yes", "date_scheduled"];
+
+export type ScoreReason = { ok: boolean; text: string; member?: string };
+
+export const matchRuns = pgTable("match_runs", {
+  id: id(),
+  trigger: text("trigger", { enum: ["cron", "manual"] }).notNull(),
+  mode: text("mode", { enum: AUTOMATION_MODES }).notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  membersConsidered: integer("members_considered").notNull().default(0),
+  suggestionsCreated: integer("suggestions_created").notNull().default(0),
+  sentToMembers: integer("sent_to_members").notNull().default(0),
+  aiUsed: boolean("ai_used").notNull().default(false),
+  errors: jsonb("errors").$type<string[]>().notNull().default([]),
+  startedBy: uuid("started_by").references(() => users.id),
+});
+
+export const matches = pgTable(
+  "matches",
+  {
+    id: id(),
+    profileAId: uuid("profile_a_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    profileBId: uuid("profile_b_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    pairKey: text("pair_key").notNull().unique(), // sorted profile ids — a pair is never proposed twice
+    source: text("source", { enum: ["auto", "manual"] }).notNull(),
+    status: text("status", { enum: MATCH_STATUSES }).notNull(),
+    score: integer("score").notNull().default(0),
+    scoreReasons: jsonb("score_reasons").$type<ScoreReason[]>().notNull().default([]),
+    whyMatched: text("why_matched"), // shown to both members
+    adminNote: text("admin_note"), // team only
+    aResponse: text("a_response", { enum: ["pending", "yes", "no"] }).notNull().default("pending"),
+    bResponse: text("b_response", { enum: ["pending", "yes", "no"] }).notNull().default("pending"),
+    aRespondedAt: timestamp("a_responded_at", { withTimezone: true }),
+    bRespondedAt: timestamp("b_responded_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    respondBy: timestamp("respond_by", { withTimezone: true }),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    creditsCharged: boolean("credits_charged").notNull().default(false),
+    aMembershipId: uuid("a_membership_id").references(() => memberships.id),
+    bMembershipId: uuid("b_membership_id").references(() => memberships.id),
+    contactsShared: boolean("contacts_shared").notNull().default(false),
+    createdBy: uuid("created_by").references(() => users.id), // admin for manual; null for automation
+    approvedBy: uuid("approved_by").references(() => users.id),
+    matchRunId: uuid("match_run_id").references(() => matchRuns.id),
+    closedReason: text("closed_reason"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("matches_a_idx").on(t.profileAId, t.status),
+    index("matches_b_idx").on(t.profileBId, t.status),
+    index("matches_status_idx").on(t.status, t.createdAt),
+  ],
+);
+
+export const meetings = pgTable("meetings", {
+  id: id(),
+  matchId: uuid("match_id")
+    .notNull()
+    .unique()
+    .references(() => matches.id, { onDelete: "cascade" }),
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+  mode: text("mode", { enum: ["in_person", "phone", "video"] }).notNull(),
+  venue: text("venue"),
+  notes: text("notes"), // shown to both members
+  status: text("status", { enum: ["scheduled", "completed", "cancelled"] }).notNull().default("scheduled"),
+  reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+  feedbackRequestedAt: timestamp("feedback_requested_at", { withTimezone: true }),
+  createdBy: uuid("created_by").references(() => users.id),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const FEEDBACK_OUTCOMES = ["want_to_meet_again", "not_a_fit", "no_show", "other"] as const;
+
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: id(),
+    meetingId: uuid("meeting_id")
+      .notNull()
+      .references(() => meetings.id, { onDelete: "cascade" }),
+    fromProfileId: uuid("from_profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    outcome: text("outcome", { enum: FEEDBACK_OUTCOMES }).notNull(),
+    rating: integer("rating"),
+    comment: text("comment"), // team only
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("feedback_meeting_from_idx").on(t.meetingId, t.fromProfileId)],
+);
+
 // ---------- Consent, notes, audit ----------
 
 export const consents = pgTable("consents", {
@@ -427,3 +538,5 @@ export type Photo = typeof photos.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type Membership = typeof memberships.$inferSelect;
 export type Package = typeof packages.$inferSelect;
+export type Match = typeof matches.$inferSelect;
+export type Meeting = typeof meetings.$inferSelect;

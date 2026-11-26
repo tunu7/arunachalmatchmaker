@@ -63,6 +63,19 @@ export default async function AdminOverview() {
     .from(schema.memberships)
     .where(and(eq(schema.memberships.status, "active"), gte(schema.memberships.expiresAt, new Date())));
 
+  const [mx] = await d
+    .select({
+      toApprove: sql<number>`count(*) filter (where ${schema.matches.status} = 'suggested')::int`,
+      waiting: sql<number>`count(*) filter (where ${schema.matches.status} = 'awaiting_response')::int`,
+      bothYes: sql<number>`count(*) filter (where ${schema.matches.status} = 'both_yes')::int`,
+      sentThisMonth: sql<number>`count(*) filter (where ${schema.matches.sentAt} >= ${monthStart.toISOString()})::int`,
+    })
+    .from(schema.matches);
+  const [{ datesThisWeek }] = await d
+    .select({ datesThisWeek: sql<number>`count(*)::int` })
+    .from(schema.meetings)
+    .where(and(eq(schema.meetings.status, "scheduled"), gte(schema.meetings.scheduledAt, new Date()), sql`${schema.meetings.scheduledAt} < ${daysAgo(-7).toISOString()}`));
+
   return (
     <div className="space-y-8">
       <PageHeader title="Overview" description="What needs your attention today." />
@@ -73,6 +86,13 @@ export default async function AdminOverview() {
           Connect Vercel AI Gateway to turn on photo and text checks.
         </Alert>
       )}
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="Matches to approve" value={mx.toApprove} href="/admin/matches" />
+        <Stat label="Both said Yes — arrange date" value={mx.bothYes} href="/admin/matches?view=board" />
+        <Stat label="Waiting for Yes/No" value={mx.waiting} hint={`${mx.sentThisMonth} introductions this month`} href="/admin/matches?view=board" />
+        <Stat label="Dates in the next 7 days" value={datesThisWeek} href="/admin/matches?view=board" />
+      </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <Stat label="Waiting for review" value={counts.pending} href="/admin/review" />

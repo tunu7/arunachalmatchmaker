@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getOrCreateProfile, REQUIRED_STEPS } from "@/lib/profiles";
 import { getCreditSummary } from "@/lib/billing";
+import { matchesForUser } from "@/lib/matching/views";
 import { STEPS } from "@/lib/options";
 import { Alert, StatusBadge, formatDate } from "@/components/ui";
 
@@ -13,6 +14,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const profile = await getOrCreateProfile(user.id);
   const { submitted } = await searchParams;
   const credits = await getCreditSummary(user.id);
+  const open = (await matchesForUser(user.id)).find((m) => ["awaiting_response", "both_yes", "date_scheduled"].includes(m.match.status) || (m.meeting?.status === "completed" && !m.feedbackGiven));
 
   const done = REQUIRED_STEPS.filter((s) => profile.completedSteps.includes(s)).length;
   const pct = Math.round((done / REQUIRED_STEPS.length) * 100);
@@ -27,6 +29,25 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       </div>
 
       {submitted && <Alert tone="success">Thank you! Your profile has been submitted for review.</Alert>}
+
+      {open && (
+        <Link href={`/dashboard/matches/${open.match.id}`} className="card block border-gold-300 bg-gold-50 transition hover:-translate-y-0.5">
+          <div className="text-sm font-semibold text-brand-700">
+            {open.match.status === "awaiting_response" && open.myAnswer === "pending"
+              ? "💛 New introduction — please answer"
+              : open.match.status === "awaiting_response"
+                ? "Waiting for the other person’s answer"
+                : open.match.status === "both_yes"
+                  ? "🎉 You both said Yes — we’re arranging your meeting"
+                  : open.meeting?.status === "completed"
+                    ? "How did your meeting go?"
+                    : "Your meeting is set"}
+          </div>
+          <div className="mt-1 font-serif text-xl text-brand-900">
+            {open.match.status === "awaiting_response" && open.myAnswer === "pending" ? `Would you like to meet ${open.other.firstName}?` : open.other.firstName}
+          </div>
+        </Link>
+      )}
 
       <section className="card">
         <div className="flex items-center justify-between gap-3">
@@ -104,6 +125,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <p className="mt-2 text-sm text-stone-600">
             When our team finds someone for you, you’ll get a message asking <em>“Would you like to meet?”</em> — you just answer Yes or No.
           </p>
+          <Link href="/dashboard/matches" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">
+            Your introductions
+          </Link>
         </section>
       </div>
     </div>

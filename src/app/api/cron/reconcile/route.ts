@@ -1,11 +1,13 @@
 import { and, eq, gt, inArray, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { expireMemberships, fulfillOrder } from "@/lib/billing";
+import { lifecycleTick } from "@/lib/matching/service";
 import { fetchRazorpayOrder, fetchRazorpayOrderPayments, isRazorpayConfigured } from "@/lib/razorpay";
 
 /**
  * Hourly (vercel.json). Safety net for missed webhooks: any recent unpaid order that Razorpay
- * says is paid gets fulfilled. Also expires memberships past their validity.
+ * says is paid gets fulfilled. Also expires memberships, and runs introduction reminders/expiry,
+ * meeting reminders and feedback requests.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -50,6 +52,7 @@ export async function GET(req: Request) {
   }
 
   const expired = await expireMemberships();
+  const matches = await lifecycleTick();
   if (errors.length) console.error("[reconcile]", errors);
-  return Response.json({ reconciled, expired, errors: errors.length });
+  return Response.json({ reconciled, expired, matches, errors: errors.length });
 }

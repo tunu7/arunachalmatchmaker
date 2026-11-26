@@ -14,7 +14,19 @@ export type NotificationType =
   | "payment_failed"
   | "membership_refunded"
   | "admin_payment_received"
-  | "admin_payment_problem";
+  | "admin_payment_problem"
+  | "match_proposed"
+  | "match_reminder"
+  | "match_closed"
+  | "match_both_yes"
+  | "meeting_scheduled"
+  | "meeting_reminder"
+  | "feedback_request"
+  | "admin_match_suggestions"
+  | "admin_match_digest"
+  | "admin_match_problem"
+  | "admin_both_yes"
+  | "admin_feedback";
 
 type Message = { title: string; body: string; link?: string };
 

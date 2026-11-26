@@ -21,6 +21,9 @@ Razorpay, Vercel Blob (private), Resend email, WhatsApp/SMS via Indian provider,
 - Review decisions only through `applyReviewDecision()` (`src/lib/profiles.ts`); automated review in `src/lib/automated-review.ts`.
 - Forms: server actions return `FormState` (`src/lib/validation.ts`). Always send `values` back on error — React resets forms after actions. Profile steps use `StepForm` (submits via transition, no reset).
 - Cache Components is off (nearly every page is per-user).
+- Matchmaking: hard rules live in `src/lib/matching/engine.ts` (pure, no I/O) and apply to automated AND manual matches.
+  Match state changes go through `src/lib/matching/service.ts`. Anything a member sees about another member comes from
+  `src/lib/matching/views.ts` (`IntroCard`) — add fields there only if PRD §3 step 6 allows them.
 - Payments: credits are granted only by `fulfillOrder()` (`src/lib/billing.ts`), which is idempotent — checkout handler,
   webhook and reconcile job may all call it. Orders store a `packageSnapshot`; never read live package data for a paid order.
 
