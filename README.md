@@ -43,13 +43,21 @@ Log in with the `ADMIN_PHONE` number to reach `/admin`. Delete `./.data` to star
 
 1. `npm i -g vercel && vercel login && vercel link`
 2. Add integrations: **Neon** (Postgres), **Blob** (private store), **AI Gateway**, **Resend** (email).
-3. `vercel env pull .env.local`, then `npm run db:migrate && npm run db:seed`.
+3. Run migrations and the seed against Neon **before** deploying (`npm run db:migrate && npm run db:seed` with
+   `DATABASE_URL` from `vercel env pull` into a temporary file — never into `.env.local`, which keeps local dev on PGlite).
+   Secret variables pull as `[SENSITIVE]`, so pass the real `ADMIN_PHONE` yourself when seeding.
 4. Set `AUTH_SECRET`, `ADMIN_PHONE`, `NEXT_PUBLIC_SITE_URL`, `EMAIL_FROM` in project env vars.
 5. An SMS/WhatsApp OTP provider must be wired in `src/lib/sms.ts` before production login works.
 6. Razorpay: set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`; in Razorpay Dashboard → Webhooks add
    `https://<domain>/api/razorpay/webhook` with events `payment.captured`, `payment.failed`, `order.paid`; keep payment auto-capture on.
 7. Set `CRON_SECRET` (used by the hourly `/api/cron/reconcile` job in `vercel.json`).
 8. Admin → Packages: set real prices. Admin → Business & invoices: legal name, address, GSTIN (if registered).
+
+### Current deployment
+- Vercel project `tunus-projects/arunachal-matchmaker`, region `sin1` (Singapore, next to the Neon database).
+- Production: https://arunachal-matchmaker.vercel.app — public pages only until an SMS provider is wired (login refuses without one).
+- Staging: preview deployments (`vercel deploy`) with `DEMO_MODE=true` — login codes on screen, simulated payments, yellow banner.
+  Previews are behind Vercel Deployment Protection (team members only).
 
 ## Scripts
 

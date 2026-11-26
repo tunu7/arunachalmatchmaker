@@ -1,3 +1,4 @@
+import { demoShortcutsAllowed } from "@/lib/env";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ export default async function VerifyPage() {
   const jar = await cookies();
   const phone = jar.get("am_login_phone")?.value;
   if (!phone) redirect("/login");
-  const devCode = process.env.NODE_ENV !== "production" ? jar.get("am_dev_otp")?.value : undefined;
+  const devCode = demoShortcutsAllowed() ? jar.get("am_dev_otp")?.value : undefined;
 
   const d = await db();
   const [existing] = await d.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.phone, phone));

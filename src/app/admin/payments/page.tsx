@@ -6,6 +6,7 @@ import { ORDER_STATUSES } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { displayName } from "@/lib/profiles";
 import { formatINR } from "@/lib/billing";
+import { demoShortcutsAllowed } from "@/lib/env";
 import { isRazorpayConfigured } from "@/lib/razorpay";
 import { Alert, PageHeader, Stat, StatusBadge, cx, formatDate } from "@/components/ui";
 import { RefundForm } from "./refund-form";
@@ -64,7 +65,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
       {refunded && <Alert tone="success">Marked as refunded. The member’s remaining dates were cancelled and they have been notified.</Alert>}
       {!isRazorpayConfigured() && (
         <Alert tone="info">
-          Razorpay keys are not set. Members can’t pay yet{process.env.NODE_ENV !== "production" ? " (local development uses simulated payments)" : ""}.
+          Razorpay keys are not set. Members can’t pay yet{demoShortcutsAllowed() ? " (this development/staging site uses simulated payments)" : ""}.
         </Alert>
       )}
 

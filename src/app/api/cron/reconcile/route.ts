@@ -5,7 +5,7 @@ import { lifecycleTick } from "@/lib/matching/service";
 import { fetchRazorpayOrder, fetchRazorpayOrderPayments, isRazorpayConfigured } from "@/lib/razorpay";
 
 /**
- * Hourly (vercel.json). Safety net for missed webhooks: any recent unpaid order that Razorpay
+ * Daily on the Hobby plan (vercel.json); switch to hourly ("0 * * * *") on Pro. Safety net for missed webhooks: any recent unpaid order that Razorpay
  * says is paid gets fulfilled. Also expires memberships, and runs introduction reminders/expiry,
  * meeting reminders and feedback requests.
  */

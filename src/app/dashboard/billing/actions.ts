@@ -1,5 +1,6 @@
 "use server";
 
+import { demoShortcutsAllowed } from "@/lib/env";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -28,7 +29,7 @@ export type CheckoutStart =
     }
   | { ok: true; mode: "dev"; orderId: string; amountPaise: number; packageName: string };
 
-const devPaymentsAllowed = () => process.env.NODE_ENV !== "production" && !isRazorpayConfigured();
+const devPaymentsAllowed = () => demoShortcutsAllowed() && !isRazorpayConfigured();
 
 export async function startCheckoutAction(packageId: string): Promise<CheckoutStart> {
   const user = await requireUser();

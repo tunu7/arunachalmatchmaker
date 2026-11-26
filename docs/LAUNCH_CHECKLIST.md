@@ -2,6 +2,11 @@
 
 Work through this before the first real member registers. ☐ = to do, ✅ = done in code.
 
+## Staging
+A preview deployment with `DEMO_MODE=true` shows login codes on screen and simulates payments, with a
+"STAGING / DEMO" banner. Production deployments ignore the flag. Server region: Singapore (`sin1`),
+next to the Neon database.
+
 ## Accounts & services (client)
 - ☐ Domain bought and added to the Vercel project; `NEXT_PUBLIC_SITE_URL` set.
 - ☐ Neon Postgres connected; `npm run db:migrate && npm run db:seed` run against production.
@@ -10,7 +15,10 @@ Work through this before the first real member registers. ☐ = to do, ✅ = don
 - ☐ Resend: domain verified, `RESEND_API_KEY`, `EMAIL_FROM`.
 - ☐ AI Gateway key (`AI_GATEWAY_API_KEY`) — optional; without it rule checks still run and matching uses the rule score.
 - ☐ Razorpay **live** keys + webhook (`/api/razorpay/webhook`: payment.captured, payment.failed, order.paid). Test one real ₹1 package first, then refund it.
-- ☐ `CRON_SECRET` set (hourly `/api/cron/reconcile`, daily `/api/cron/matching` in `vercel.json`).
+- ☐ `CRON_SECRET` set (`/api/cron/reconcile` and `/api/cron/matching` in `vercel.json`).
+- ☐ **Upgrade the Vercel team to Pro** before launch: Hobby is for non-commercial use and only allows daily cron jobs.
+  On Pro, change the reconcile schedule back to hourly (`0 * * * *`) so reminders, expiry and missed-payment checks run every hour.
+- ☐ Turn off `DEMO_MODE` (it only ever works on preview deployments, never production).
 - ☐ `AUTH_SECRET` (long random) and `ADMIN_PHONE` set.
 
 ## Content & legal (client + lawyer/CA)
