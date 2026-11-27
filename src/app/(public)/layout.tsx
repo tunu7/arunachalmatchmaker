@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
+import { PublicMobileMenu } from "@/components/nav";
 
 const NAV = [
   { href: "/how-it-works", label: "How it works" },
@@ -11,17 +12,17 @@ const NAV = [
 export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-stone-200/60 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4">
-          <Logo compact />
-          <nav className="hidden items-center gap-8 text-[13px] tracking-wide text-stone-600 md:flex">
+      <header className="sticky top-0 z-50 border-b border-stone-200/60 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-5">
+          <Logo />
+          <nav className="hidden items-center gap-8 text-[13px] tracking-wide text-stone-600 md:flex" aria-label="Main">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="transition hover:text-ink">
                 {n.label}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-4 md:flex">
             <Link href="/login" className="text-[13px] tracking-wide whitespace-nowrap text-stone-600 transition hover:text-ink">
               Log in
             </Link>
@@ -29,14 +30,8 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
               Register
             </Link>
           </div>
+          <PublicMobileMenu items={NAV} />
         </div>
-        <nav className="flex gap-6 overflow-x-auto px-5 pb-3 text-[13px] tracking-wide text-stone-600 md:hidden">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="whitespace-nowrap">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
       </header>
 
       <main className="flex-1">{children}</main>
